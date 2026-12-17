@@ -1,9 +1,11 @@
 ---
 id: TASK-11
 title: Adopt cloud test runs (suite off the Deck)
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - night-house
 created_date: '2026-12-06T14:05:00Z'
+updated_date: '2026-12-17T22:45:00Z'
 labels: []
 dependencies: []
 priority: high
