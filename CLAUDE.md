@@ -185,6 +185,10 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
 - **Node.js** >= 24 (what CI and the deploy run) and **pnpm** 10 (`packageManager` pin); `pnpm build` = `astro check && vitest run && astro build`
   - Run `pnpm build` / `pnpm test` unpiped, or redirect to a file and read that: a `| tail` or
     `| grep` on them can hide which of the three steps failed
+- **Cloud test runs** (Lila 12-06): full suites and pre-push gates go through `cloud-test` (spec
+  `.claude/cloud/suite.md`: the `pnpm build` gate runs on a cloud VM at the pushed tree; `cloud-test
+  record <run>` stamps it green for push-gate). The Deck runs single-file inner-loop checks only
+  (`pnpm exec vitest run src/lib/<name>.test.ts`), never the full suite — machine load is shared
 - **astro**, **marked**, **marked-smartypants**, **yaml**, **sharp** (astro:assets needs it as a
   direct dependency under pnpm, or the image step fails with MissingSharp); dev: **@astrojs/check**, **typescript** 6,
   **vitest** (`pnpm test`; tests live next to the code, e.g. `src/lib/markdown.test.ts`),
