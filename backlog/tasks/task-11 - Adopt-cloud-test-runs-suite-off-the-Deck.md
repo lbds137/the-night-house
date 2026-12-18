@@ -10,7 +10,7 @@ dependencies: []
 priority: high
 ordinal: 10000
 blocked_on:
-  - task:"DP TASK-938 — the-night-house cloud VM sessions die at the usage gate (fetch fails in the VM checkout); relaunch the acceptance run once it lands"
+  - deck-platform:TASK-938
 ---
 
 ## Description
