@@ -100,6 +100,10 @@ We welcome contributions! Please:
 `.github/workflows/deploy.yml` builds and deploys the site to GitHub Pages on every push to `main`
 (the repository's Pages source must be set to "GitHub Actions"). No manual deployment needed!
 
+## AI-assisted development
+
+Development of The Night House is AI-assisted, using several AI models from multiple providers, openly labeled as such. Every change lands by pull request after an automated AI review, the full automated test suite and CI; green checks merge it automatically, and the maintainer decides product and design questions.
+
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
