@@ -10,7 +10,7 @@ dependencies: []
 priority: high
 ordinal: 10000
 blocked_on:
-  - event:"cloud run task11-adopt-aabd11d8c4 (fixed spec) verdict — green = record stamp + Done; hang without verdict = inspect the 2 hung claude.ai sessions (48ee131 18:03, 7e0cdb8 18:55)"
+  - task:"DP TASK-938 — the-night-house cloud VM sessions die at the usage gate (fetch fails in the VM checkout); relaunch the acceptance run once it lands"
 ---
 
 ## Description
@@ -20,5 +20,7 @@ Lila 12-06: "machine slowdown affects everyone"; move this repo's test suite to 
 
 Progress 2026-12-17 23:05 UTC: spec landed via PR #139 (merged, all checks green, claude-review PASS). Acceptance cloud run task11-adopt-48ee1311e3-20261217T230316Z in flight on tree 48ee131; on green: stamp recorded, status Done, DP meter task filed.
 
-Progress 2026-12-18 00:2x UTC: runs 1 (48ee1311e3) and 2 (7e0cdb8d95, launched 4 min BEFORE the spec fix merged) both HUNG — sessions created, base refs pushed, no run branch ever, 22-55 min, while a seyag haiku run went final in between (model exonerated; repo tracked settings carry no hooks). Both ran the OLD unbounded-poll spec. Run 3 `task11-adopt-aabd11d8c4-20261218T002128Z` is live on the FIXED spec (aabd11d, PR #140): green → stamp; or its new stall path delivers stopped.txt with the VM-side evidence. If run 3 also hangs with no verdict, the failure is before the suite (setup or first turn) — escalate to Lila to inspect the claude.ai sessions.
+Progress 2026-12-18 00:2x UTC: runs 1 (48ee1311e3) and 2 (7e0cdb8d95) died the same way — sessions created, no results branch, 22-55 min. The "old unbounded-poll spec" hypothesis below was WRONG.
+
+Root cause 2026-12-18 01:1x UTC (found via Lila reading the VM transcripts): all three runs refused at the prompt's `## Usage gate` step — `git fetch origin usage-meter` fails in the VM CHECKOUT ("no origin remote"), so the session wrote /tmp/report.md on the VM, pushed nothing, and ended per the delivery contract. Never a hang: the sessions obeyed their contract, and the spec (PR #139/#140) was never executed — still unexercised end to end. Deck-side evidence rules out the launcher, the meter and the fleet: cloud-launch's own gate passed pre-launch each time; origin/usage-meter exists and is fresh (4541299); the same night dp-b ×2, tzurot, mazalot ×2 and seyag ×2 all ran green on the same launcher. Repo-specific to this repo's VM checkouts. Filed DP TASK-938 (high) with the evidence and the fix directions; raw `git fetch` stderr from a transcript will name the exact cause. Next: relaunch the acceptance run after DP TASK-938 lands, then the original closure path (green stamp → Done).
 <!-- SECTION:DESCRIPTION:END -->
