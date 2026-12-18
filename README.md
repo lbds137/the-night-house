@@ -106,8 +106,8 @@ Development of The Night House is AI-assisted, using several AI models from mult
 labeled openly in the commits and pull requests that carry them. Changes land by pull request,
 where an automated AI review and the build gate (type check, tests, build) check each PR
 (Dependabot updates skip the AI review); the maintainer's non-draft PRs merge automatically once
-review and checks pass, and the rest wait for the maintainer, who decides product and design
-questions.
+review and checks pass, Dependabot's once checks pass, and the rest wait for the maintainer, who
+decides product and design questions.
 
 ## License
 
