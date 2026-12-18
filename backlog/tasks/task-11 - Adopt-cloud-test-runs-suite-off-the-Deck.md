@@ -1,15 +1,16 @@
 ---
 id: TASK-11
 title: Adopt cloud test runs (suite off the Deck)
-status: In Progress
-assignee:
-  - night-house
+status: To Do
+assignee: []
 created_date: '2026-12-06T14:05:00Z'
-updated_date: '2026-12-17T22:45:00Z'
+updated_date: '2026-12-18T00:26:00Z'
 labels: []
 dependencies: []
 priority: high
 ordinal: 10000
+blocked_on:
+  - event:"cloud run task11-adopt-aabd11d8c4 (fixed spec) verdict — green = record stamp + Done; hang without verdict = inspect the 2 hung claude.ai sessions (48ee131 18:03, 7e0cdb8 18:55)"
 ---
 
 ## Description
