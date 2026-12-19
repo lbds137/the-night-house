@@ -32,6 +32,10 @@
   "pnpm": {
     "onlyBuiltDependencies": [
       "esbuild"
-    ]
+    ],
+    "overrides": {
+      "css-what": "^8.1.0",
+      "semver": "^7.8.6"
+    }
   }
 }
