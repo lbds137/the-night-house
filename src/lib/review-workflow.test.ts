@@ -45,13 +45,18 @@ case "$1 $2" in
   "api "*)
     # The canned JSON is the slurped shape, so the call has to ask for that shape.
     [[ "$*" == *"--paginate --slurp"* ]] || { echo "stub gh: bad flags $*" >&2; exit 9; }
-    [ "$COMMENTS_JSON" = fail ] && { echo "gh: HTTP 502" >&2; exit 1; }
-    printf '%s' "$COMMENTS_JSON" ;;
+    # The PR's changed files (FILES_JSON) and its comments (COMMENTS_JSON) are separate reads.
+    if [[ "$*" == *"/files"* ]]; then
+      [ "$FILES_JSON" = fail ] && { echo "gh: HTTP 502" >&2; exit 1; }
+      printf '%s' "$FILES_JSON"
+    else
+      [ "$COMMENTS_JSON" = fail ] && { echo "gh: HTTP 502" >&2; exit 1; }
+      printf '%s' "$COMMENTS_JSON"
+    fi ;;
   *) echo "stub gh: unexpected $*" >&2; exit 9 ;;
 esac
 `;
 const STUB_GIT = `#!/bin/bash
-[ "$1" = diff ] && exit "\${WORKFLOW_DIFF_RC:-0}"
 exit 0
 `;
 writeFileSync(join(dir, 'gh'), STUB_GH);
@@ -65,12 +70,14 @@ const runStep = (script: string, env: Record<string, string>) => {
   const scriptPath = join(dir, 'step.sh');
   writeFileSync(scriptPath, script);
   writeFileSync(logPath, '');
+  writeFileSync(join(dir, 'github-output'), '');
   const result = spawnSync('bash', ['-e', scriptPath], {
     encoding: 'utf8',
     env: {
       ...process.env,
       PATH: `${dir}${delimiter}${process.env.PATH}`,
       GH_LOG: logPath,
+      GITHUB_OUTPUT: join(dir, 'github-output'),
       ...env,
     },
   });
@@ -100,6 +107,8 @@ describe('Verify the review passed', () => {
       SHA: head,
       COMMENTS: 'comments',
       COMMENTS_JSON: JSON.stringify([comments]),
+      FILES: 'files',
+      FILES_JSON: JSON.stringify([[{ filename: 'src/index.ts', status: 'modified' }]]),
       ...env,
     });
 
@@ -148,9 +157,17 @@ describe('Verify the review passed', () => {
 
   it('holds a PR that changes this workflow, and names the hand merge', () => {
     const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
-      WORKFLOW_DIFF_RC: '1',
+      FILES_JSON: JSON.stringify([
+        [{ filename: '.github/workflows/claude-code-review.yml', status: 'modified' }],
+      ]),
     });
-    expect(output).toContain('repo-ruleset merge');
+    expect(output).toContain('Merge it manually after reading it');
+    expect(passed).toBe(false);
+  });
+
+  it('holds when the changed files cannot be read', () => {
+    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], { FILES_JSON: 'fail' });
+    expect(output).not.toContain('passed.');
     expect(passed).toBe(false);
   });
 
@@ -225,6 +242,7 @@ describe('Merge', () => {
   it('merges a ready PR, pinned to the reviewed head', () => {
     const { passed, calls } = merge('false');
     expect(calls).toContain('pr merge 7 --repo o/r --rebase --match-head-commit head-sha');
+    expect(readFileSync(join(dir, 'github-output'), 'utf8')).toContain('merged=true');
     expect(passed).toBe(true);
   });
 
