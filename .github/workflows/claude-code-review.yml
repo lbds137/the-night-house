@@ -899,7 +899,7 @@ jobs:
   automerge:
     needs: [claude-review, combined-build]
     if: >-
-      github.event.pull_request.draft == false && !cancelled() &&
+      !cancelled() &&
       needs.combined-build.result == 'success' && (
         (github.event.pull_request.user.login == github.repository_owner &&
          needs.claude-review.result == 'success') ||
@@ -919,8 +919,7 @@ jobs:
       PR: ${{ github.event.pull_request.number }}
       SHA: ${{ github.event.pull_request.head.sha }}
       RUN_ID: ${{ github.run_id }}
-    # 'false' when the job ends green without merging (held, moved head). post-merge also
-    # needs automerge's result to be success, so a red automerge never starts it.
+    # 'false' when the job ends green without merging (held draft, moved head).
     outputs:
       merged: ${{ steps.merge.outputs.merged || 'false' }}
     steps:
@@ -988,6 +987,8 @@ jobs:
           echo "::error::Checks still running (or none besides this workflow) after 40 minutes; merge by hand or re-run this job."
           exit 1
       - name: Merge
+        id: merge
+        if: steps.head.outputs.current == 'true'
         # --match-head-commit refuses if anything was pushed after the reviewed commit, and
         # the main check refuses if another merge landed after combined-build built on main.
         # The job's `if` read draft when the run started, and the wait above can take 40 minutes.
@@ -1006,7 +1007,11 @@ jobs:
             exit 1
           fi
           gh pr merge "$PR" --repo "$REPO" --rebase --match-head-commit "$SHA"
+          echo "merged=true" >> "$GITHUB_OUTPUT"
       - name: Deploy main
+        # Only after a real merge: a held draft or a moved head skips Merge, and without this
+        # the deploy would still run (a skipped step does not fail the steps after it).
+        if: steps.merge.outputs.merged == 'true'
         # The merge's push to main starts nothing (see above), so without this the
         # merged change never reaches the live site.
         run: gh workflow run deploy.yml --repo "$REPO" --ref main
