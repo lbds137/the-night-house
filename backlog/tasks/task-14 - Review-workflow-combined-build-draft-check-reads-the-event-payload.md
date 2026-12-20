@@ -8,23 +8,23 @@ updated_date: '2026-12-20T23:41:00Z'
 labels:
   - workflow
 dependencies: []
-priority: medium
+priority: low
 ordinal: 13000
 ---
 
 ## Description
 
 <!-- SECTION:DESCRIPTION:BEGIN -->
-In `.github/workflows/claude-code-review.yml`, the combined-build job decides whether a PR is a draft from the `pull_request` event payload. A run that started while the PR was a draft carries that stale value, and a run that started on a ready PR keeps saying "ready" after the PR is converted back to draft. A stale run can therefore skip the build and still let the automerge job go ahead on a ready PR.
+In `.github/workflows/claude-code-review.yml`, the combined-build job's `if:` reads `github.event.pull_request.draft` from the event payload. That value is fixed when the run starts.
 
-The automerge job re-reads the draft state live before merging, so a draft is still held at merge time. The gap is only in the combined-build gate.
+Effect, checked against the job conditions: the automerge job needs `combined-build` to succeed, so a run that started on a draft skips both jobs and nothing merges; marking the PR ready fires `ready_for_review` and starts a new run with a fresh payload. A run that started on a ready PR which is then converted to draft keeps going (`converted_to_draft` is not a trigger) and builds a PR that is now a draft. The automerge job re-reads the live draft state before merging, so nothing merges. The cost is one wasted build; there is no merge bypass.
 
-Fix direction: read the draft state live (as the automerge Merge step does) in the combined-build gate, and add a case to `src/lib/review-workflow.test.ts` for a payload that disagrees with the live state.
+Fix direction, if it is worth doing: a job-level `if:` cannot call the API, so the live read would be a first step in combined-build that skips the remaining steps on a draft. It needs `pull-requests: read`, set only in that step's `env` (never at job level, never in `$GITHUB_ENV`), because the job runs PR code and the job comment relies on its token staying read-only. Acceptable alternative: leave as is and close the task.
 <!-- SECTION:DESCRIPTION:END -->
 
 ## Acceptance Criteria
 
 <!-- AC:BEGIN -->
-- [ ] #1 The combined-build gate uses the live draft state, not the event payload.
-- [ ] #2 A test covers a payload that disagrees with the live state.
+- [ ] #1 Decide: close as acceptable (one wasted build), or add the live-read step described above.
+- [ ] #2 If the step is added, a test of its script covers a payload that disagrees with the live state (the harness tests step scripts, not job-level `if:`).
 <!-- AC:END -->
