@@ -48,7 +48,12 @@ case "$1 $2" in
     # The PR's changed files (FILES_JSON) and its comments (COMMENTS_JSON) are separate reads.
     if [[ "$*" == *"/files"* ]]; then
       [ "$FILES_JSON" = fail ] && { echo "gh: HTTP 502" >&2; exit 1; }
-      printf '%s' "$FILES_JSON"
+      # A list too big for an env var (the API's 3000-file cap) is generated here.
+      if [ "$FILES_JSON" = gen:3000 ]; then
+        jq -nc '[[range(0;3000) | {filename: ("src/f" + tostring + ".ts"), status: "modified"}]]'
+      else
+        printf '%s' "$FILES_JSON"
+      fi
     else
       [ "$COMMENTS_JSON" = fail ] && { echo "gh: HTTP 502" >&2; exit 1; }
       printf '%s' "$COMMENTS_JSON"
@@ -139,8 +144,12 @@ describe('Verify the review passed', () => {
   });
 
   it('holds when the comments cannot be read', () => {
+    // The step reads the comments with a plain assignment, so under `bash -e` a failed read
+    // ends the step on the spot (it no longer pipes into jq and reaches the no-comment text).
     const { passed, output } = verify([], { COMMENTS_JSON: 'fail' });
-    expect(output).toContain('without posting a comment');
+    expect(output).toContain('HTTP 502');
+    expect(output).not.toContain('without posting a comment');
+    expect(output).not.toContain('passed.');
     expect(output).not.toContain('bad flags');
     expect(passed).toBe(false);
   });
@@ -215,12 +224,8 @@ describe('Verify the review passed', () => {
   });
 
   it('holds when the file list hit the 3000-file API limit', () => {
-    const many = Array.from({ length: 3000 }, (_, i) => ({
-      filename: `src/f${i}.ts`,
-      status: 'modified',
-    }));
     const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
-      FILES_JSON: JSON.stringify([many]),
+      FILES_JSON: 'gen:3000',
     });
     expect(output).toContain('3000-file API limit');
     expect(output).not.toContain('passed.');
