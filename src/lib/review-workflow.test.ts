@@ -107,7 +107,7 @@ describe('Verify the review passed', () => {
       SHA: head,
       COMMENTS: 'comments',
       COMMENTS_JSON: JSON.stringify([comments]),
-      FILES: 'files',
+      FILES: 'repos/o/r/pulls/7/files?per_page=100',
       FILES_JSON: JSON.stringify([[{ filename: 'src/index.ts', status: 'modified' }]]),
       ...env,
     });
@@ -167,6 +167,81 @@ describe('Verify the review passed', () => {
 
   it('holds when the changed files cannot be read', () => {
     const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], { FILES_JSON: 'fail' });
+    expect(output).toContain('HTTP 502');
+    expect(output).not.toContain('bad flags');
+    expect(output).not.toContain('passed.');
+    expect(passed).toBe(false);
+  });
+
+  it('holds a PR that renames this workflow away, by its previous name', () => {
+    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+      FILES_JSON: JSON.stringify([
+        [
+          {
+            filename: '.github/workflows/old.yml',
+            status: 'renamed',
+            previous_filename: '.github/workflows/claude-code-review.yml',
+          },
+        ],
+      ]),
+    });
+    expect(output).toContain('Merge it manually after reading it');
+    expect(passed).toBe(false);
+  });
+
+  it('finds the workflow on a later page of the changed files', () => {
+    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+      FILES_JSON: JSON.stringify([
+        [{ filename: 'src/index.ts', status: 'modified' }],
+        [{ filename: '.github/workflows/claude-code-review.yml', status: 'modified' }],
+      ]),
+    });
+    expect(output).toContain('Merge it manually after reading it');
+    expect(passed).toBe(false);
+  });
+
+  it('does not trip on a look-alike file name, and a rename keeps its previous name', () => {
+    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+      FILES_JSON: JSON.stringify([
+        [
+          { filename: '.github/workflows/claude-code-review.yml.bak', status: 'added' },
+          { filename: 'docs/claude-code-review.yml', status: 'modified' },
+          { filename: 'src/b.ts', status: 'renamed', previous_filename: 'src/a.ts' },
+        ],
+      ]),
+    });
+    expect(output).toContain(`Review of ${head} passed.`);
+    expect(passed).toBe(true);
+  });
+
+  it('holds when the file list hit the 3000-file API limit', () => {
+    const many = Array.from({ length: 3000 }, (_, i) => ({
+      filename: `src/f${i}.ts`,
+      status: 'modified',
+    }));
+    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+      FILES_JSON: JSON.stringify([many]),
+    });
+    expect(output).toContain('3000-file API limit');
+    expect(output).not.toContain('passed.');
+    expect(passed).toBe(false);
+  });
+
+  it.each([
+    ['an empty list', []],
+    ['a flat list (not paged)', [{ filename: 'src/index.ts', status: 'modified' }]],
+    ['a non-array', {}],
+    ['an entry with no filename', [[{ status: 'modified' }]]],
+    ['a renamed entry with no previous_filename', [[{ filename: 'b.ts', status: 'renamed' }]]],
+    [
+      'a non-string previous_filename',
+      [[{ filename: 'b.ts', status: 'modified', previous_filename: 5 }]],
+    ],
+  ])('holds on an unreadable file list: %s', (_label, files) => {
+    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+      FILES_JSON: JSON.stringify(files),
+    });
+    expect(output).toContain("Could not inspect the PR's changed files (got 'invalid')");
     expect(output).not.toContain('passed.');
     expect(passed).toBe(false);
   });
@@ -249,6 +324,7 @@ describe('Merge', () => {
   it.each(['true', 'fail'])('holds when the draft re-read gives %s', (draft) => {
     const { passed, calls } = merge(draft);
     expect(calls).not.toContain('pr merge');
+    expect(readFileSync(join(dir, 'github-output'), 'utf8')).not.toContain('merged=true');
     expect(passed).toBe(false);
   });
 
@@ -256,6 +332,7 @@ describe('Merge', () => {
     const { passed, calls, output } = merge('false', 'newer-sha');
     expect(output).toContain('main moved');
     expect(calls).not.toContain('pr merge');
+    expect(readFileSync(join(dir, 'github-output'), 'utf8')).not.toContain('merged=true');
     expect(passed).toBe(false);
   });
 });
