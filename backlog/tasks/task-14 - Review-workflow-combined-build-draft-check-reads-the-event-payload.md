@@ -1,10 +1,10 @@
 ---
 id: TASK-14
 title: Review workflow - combined-build draft check reads the event payload
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-20T23:41:00Z'
-updated_date: '2026-12-20T23:41:00Z'
+updated_date: '2026-12-21T14:05:00Z'
 labels:
   - workflow
 dependencies: []
@@ -25,6 +25,12 @@ Fix direction, if it is worth doing: a job-level `if:` cannot call the API, so t
 ## Acceptance Criteria
 
 <!-- AC:BEGIN -->
-- [ ] #1 Decide: close as acceptable (one wasted build), or add the live-read step described above.
-- [ ] #2 If the step is added, a test of its script covers a payload that disagrees with the live state (the harness tests step scripts, not job-level `if:`).
+- [x] #1 Decide: close as acceptable (one wasted build), or add the live-read step described above.
+- [x] #2 If the step is added, a test of its script covers a payload that disagrees with the live state (the harness tests step scripts, not job-level `if:`). (Not applicable: the step is not added.)
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Closed as acceptable, without a code change (Lila, 2026-12-21, via Deck). Ruled out on merit. The cost is one wasted build in the rare case where a PR is converted to draft mid-run, and automerge re-reads the live draft state, so nothing can merge. The fix would put a `pull-requests: read` token on a step in a job that runs PR code, adding token surface to save that build. This repo's review workflow is its own fork, outside the shared template rollout (deck-platform docs/repo-standard.md), so the shared template has nothing to change either.
+<!-- SECTION:FINAL_SUMMARY:END -->
