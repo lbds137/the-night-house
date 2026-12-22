@@ -1,0 +1,52 @@
+== host
+vm
+4
+Ubuntu 24.04.5 LTS
+node: v22.24.0
+npm: 10.9.9
+pnpm: 10.30.3
+git: /usr/bin/git
+tar: /usr/local/bin/tar
+sha256sum: /usr/bin/sha256sum
+pgrep: /usr/bin/pgrep
+free: /usr/bin/free
+== installs (best effort)
+node-v24.21.0-linux-x64.tar.gz: OK
+node: system was v22.24.0; installed v24.21.0 at /usr/local/lib/nh-cloud-node24 (node now reports v24.21.0)
+== pnpm
+pnpm: 10.30.3 already active
+== deps
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +290
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 290, reused 0, downloaded 156, added 127
+Progress: resolved 290, reused 0, downloaded 289, added 289
+Progress: resolved 290, reused 0, downloaded 290, added 289
+Progress: resolved 290, reused 0, downloaded 290, added 290, done
+.../esbuild@0.28.2/node_modules/esbuild postinstall$ node install.js
+.../esbuild@0.28.2/node_modules/esbuild postinstall: Done
+
+dependencies:
++ astro 7.4.12
++ marked 18.0.14
++ marked-smartypants 1.1.12
++ sharp 0.35.5
++ yaml 2.9.1
+
+devDependencies:
++ @astrojs/check 0.9.12
++ @emnapi/runtime 1.11.3
++ @types/node 24.19.0
++ backlog.md 1.55.3
++ typescript 6.0.3
++ vitest 5.0.5
+
+Done in 4.3s using pnpm v10.30.3
+== smoke
+node v24.21.0, pnpm 10.30.3
+   astro  v7.4.12
+== env file /tmp/cloud-env.sh
+# written by .claude/cloud/setup.sh; source before running repo tools
+export PATH=/usr/local/lib/nh-cloud-node24/bin:$PATHcloud setup: ok
+setup_rc=0

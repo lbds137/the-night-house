@@ -1,0 +1,143 @@
+suite start 2026-12-22T16:04:36+00:00
+== astro check
+▶ Astro collects anonymous usage data.
+  This information helps us improve Astro.
+  Run "astro telemetry disable" to opt-out.
+  https://astro.build/telemetry
+
+16:04:39 [types] Generated 139ms
+16:04:39 [check] Getting diagnostics for Astro files in /home/user/the-night-house...
+Result (46 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+
+stage astro-check rc=0
+== vitest
+
+ RUN  v5.0.5 /home/user/the-night-house
+
+ ❯ src/lib/review-workflow.test.ts (37 tests | 3 failed) 715ms
+   ❯ Verify the review passed (25)
+     × holds a PR that changes this workflow, and names the hand merge 22ms
+     × holds a PR that renames this workflow away, by its previous name 16ms
+     × finds the workflow on a later page of the changed files 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/review-workflow.test.ts > Verify the review passed > holds a PR that changes this workflow, and names the hand merge
+AssertionError: expected '::notice::Review skipped: this PR edi…' to contain 'Merge it manually after reading it'
+
+- Expected
++ Received
+
+- Merge it manually after reading it
++ ::notice::Review skipped: this PR edits the review workflow, so no review ran (the action skips itself). It is not merged automatically: merge it by hand after a fresh-context review.
++ /tmp/review-workflow-5wkB0U/step.sh: line 23: : No such file or directory
++
+
+ ❯ src/lib/review-workflow.test.ts:173:20
+    171|       ]),
+    172|     });
+    173|     expect(output).toContain('Merge it manually after reading it');
+       |                    ^
+    174|     expect(passed).toBe(false);
+    175|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lib/review-workflow.test.ts > Verify the review passed > holds a PR that renames this workflow away, by its previous name
+AssertionError: expected '::notice::Review skipped: this PR edi…' to contain 'Merge it manually after reading it'
+
+- Expected
++ Received
+
+- Merge it manually after reading it
++ ::notice::Review skipped: this PR edits the review workflow, so no review ran (the action skips itself). It is not merged automatically: merge it by hand after a fresh-context review.
++ /tmp/review-workflow-5wkB0U/step.sh: line 23: : No such file or directory
++
+
+ ❯ src/lib/review-workflow.test.ts:197:20
+    195|       ]),
+    196|     });
+    197|     expect(output).toContain('Merge it manually after reading it');
+       |                    ^
+    198|     expect(passed).toBe(false);
+    199|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/review-workflow.test.ts > Verify the review passed > finds the workflow on a later page of the changed files
+AssertionError: expected '::notice::Review skipped: this PR edi…' to contain 'Merge it manually after reading it'
+
+- Expected
++ Received
+
+- Merge it manually after reading it
++ ::notice::Review skipped: this PR edits the review workflow, so no review ran (the action skips itself). It is not merged automatically: merge it by hand after a fresh-context review.
++ /tmp/review-workflow-5wkB0U/step.sh: line 23: : No such file or directory
++
+
+ ❯ src/lib/review-workflow.test.ts:208:20
+    206|       ]),
+    207|     });
+    208|     expect(output).toContain('Merge it manually after reading it');
+       |                    ^
+    209|     expect(passed).toBe(false);
+    210|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  3 failed | 151 passed (154)
+   Start at  16:04:43
+   Duration  1.84s (transform 36%, import 31%, tests 30%, worker 2%)
+
+    Isolate  12 workers spawned · ~135ms startup each (spawn + environment, per file)
+             at least ~406ms faster with isolate: false — reuses workers across files instead of one per file
+
+stage vitest rc=1
+== astro build
+16:04:47 [types] Generated 45ms
+16:04:47 [build] output: "static"
+16:04:47 [build] mode: "static"
+16:04:47 [build] directory: /home/user/the-night-house/dist/
+16:04:47 [build] Collecting build info...
+16:04:47 [build] ✓ Completed in 114ms.
+16:04:47 [build] Building static entrypoints...
+16:04:47 [vite] ✓ built in 396ms
+16:04:47 [vite] ✓ built in 36ms
+16:04:47 [build] Rearranging server assets...
+
+ generating static routes 
+16:04:47   ├─ /404.html (+20ms) 
+16:04:47   ├─ /commands/index.html (+88ms) 
+16:04:47   ├─ /glossary/index.html (+24ms) 
+16:04:47   ├─ /guide/index.html (+9ms) 
+16:04:47   ├─ /roles/index.html (+25ms) 
+16:04:47   ├─ /rules/index.html (+12ms) 
+16:04:47   ├─ /sitemap.xml (+3ms) 
+16:04:47   ├─ /index.html (+6ms) 
+16:04:47 ✓ Completed in 204ms.
+
+ generating optimized images 
+16:04:47 [vite] ✓ built in 21ms
+16:04:47   ▶ /_astro/logo.CFlrqNxj_Z63csv.webp (before: 552kB, after: 1kB) (+107ms) (1/9)
+16:04:47   ▶ /_astro/logo.CFlrqNxj_Z1kdWNP.webp (before: 552kB, after: 4kB) (+45ms) (2/9)
+16:04:47   ▶ /_astro/logo.CFlrqNxj_1nAxaF.webp (before: 552kB, after: 8kB) (+52ms) (3/9)
+16:04:47   ▶ /_astro/logo.CFlrqNxj_Z1sejC4.webp (before: 552kB, after: 1kB) (+40ms) (4/9)
+16:04:48   ▶ /_astro/logo.CFlrqNxj_Z19xb2W.webp (before: 552kB, after: 5kB) (+46ms) (5/9)
+16:04:48   ▶ /_astro/logo.CFlrqNxj_1nCnAb.webp (before: 552kB, after: 10kB) (+49ms) (6/9)
+16:04:48   ▶ /_astro/logo.CFlrqNxj_Z19vkCr.webp (before: 552kB, after: 7kB) (+51ms) (7/9)
+16:04:48   ▶ /_astro/logo.CFlrqNxj_1o4U3c.webp (before: 552kB, after: 22kB) (+73ms) (8/9)
+16:04:48   ▶ /_astro/logo.CFlrqNxj_Z18en04.webp (before: 552kB, after: 42kB) (+85ms) (9/9)
+16:04:48 ✓ Completed in 550ms.
+
+16:04:48 [build] ✓ Completed in 1.26s.
+16:04:48 [check-links] 7 pages checked, no broken internal links
+16:04:48 [build] 7 page(s) built in 1.38s
+16:04:48 [build] Complete!
+stage astro-build rc=0
+gate rc=1
+suite end 2026-12-22T16:04:48+00:00
