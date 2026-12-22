@@ -83,6 +83,7 @@ const runStep = (script: string, env: Record<string, string>) => {
       PATH: `${dir}${delimiter}${process.env.PATH}`,
       GH_LOG: logPath,
       GITHUB_OUTPUT: join(dir, 'github-output'),
+      GITHUB_STEP_SUMMARY: join(dir, 'step-summary'),
       ...env,
     },
   });
@@ -90,6 +91,7 @@ const runStep = (script: string, env: Record<string, string>) => {
     passed: result.status === 0,
     output: `${result.stdout}${result.stderr}`,
     calls: readFileSync(logPath, 'utf8'),
+    outputs: readFileSync(join(dir, 'github-output'), 'utf8'),
   };
 };
 
@@ -164,14 +166,16 @@ describe('Verify the review passed', () => {
     expect(passed).toBe(false);
   });
 
-  it('holds a PR that changes this workflow, and names the hand merge', () => {
-    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+  it('passes a PR that changes this workflow as a skip, flagged for a hand merge', () => {
+    const { passed, output, outputs } = verify([comment(`VERDICT: PASS ${head}`)], {
       FILES_JSON: JSON.stringify([
         [{ filename: '.github/workflows/claude-code-review.yml', status: 'modified' }],
       ]),
     });
-    expect(output).toContain('Merge it manually after reading it');
-    expect(passed).toBe(false);
+    expect(output).toContain('Review skipped');
+    expect(output).toContain('merge it by hand');
+    expect(outputs).toContain('workflow_edit=true');
+    expect(passed).toBe(true);
   });
 
   it('holds when the changed files cannot be read', () => {
@@ -182,8 +186,8 @@ describe('Verify the review passed', () => {
     expect(passed).toBe(false);
   });
 
-  it('holds a PR that renames this workflow away, by its previous name', () => {
-    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+  it('flags a PR that renames this workflow away, by its previous name', () => {
+    const { passed, outputs } = verify([comment(`VERDICT: PASS ${head}`)], {
       FILES_JSON: JSON.stringify([
         [
           {
@@ -194,23 +198,23 @@ describe('Verify the review passed', () => {
         ],
       ]),
     });
-    expect(output).toContain('Merge it manually after reading it');
-    expect(passed).toBe(false);
+    expect(outputs).toContain('workflow_edit=true');
+    expect(passed).toBe(true);
   });
 
   it('finds the workflow on a later page of the changed files', () => {
-    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+    const { passed, outputs } = verify([comment(`VERDICT: PASS ${head}`)], {
       FILES_JSON: JSON.stringify([
         [{ filename: 'src/index.ts', status: 'modified' }],
         [{ filename: '.github/workflows/claude-code-review.yml', status: 'modified' }],
       ]),
     });
-    expect(output).toContain('Merge it manually after reading it');
-    expect(passed).toBe(false);
+    expect(outputs).toContain('workflow_edit=true');
+    expect(passed).toBe(true);
   });
 
   it('does not trip on a look-alike file name, and a rename keeps its previous name', () => {
-    const { passed, output } = verify([comment(`VERDICT: PASS ${head}`)], {
+    const { passed, output, outputs } = verify([comment(`VERDICT: PASS ${head}`)], {
       FILES_JSON: JSON.stringify([
         [
           { filename: '.github/workflows/claude-code-review.yml.bak', status: 'added' },
@@ -220,6 +224,7 @@ describe('Verify the review passed', () => {
       ]),
     });
     expect(output).toContain(`Review of ${head} passed.`);
+    expect(outputs).toContain('workflow_edit=false');
     expect(passed).toBe(true);
   });
 
@@ -304,6 +309,19 @@ describe('Verify the review passed', () => {
     ]);
     expect(output).toContain('without posting a comment');
     expect(passed).toBe(false);
+  });
+});
+
+describe('The automerge condition', () => {
+  // A PR that edits the workflow passes the review job without a review, so only this clause
+  // keeps it from merging itself. Exactly 'false', so an unset flag holds too.
+  it('needs the review to say the PR does not edit the workflow', () => {
+    expect(workflow.jobs['claude-review'].outputs.workflow_edit).toBe(
+      '${{ steps.verify.outputs.workflow_edit }}',
+    );
+    expect(workflow.jobs.automerge.if).toContain(
+      "needs.claude-review.outputs.workflow_edit == 'false'",
+    );
   });
 });
 
