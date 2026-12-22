@@ -1,0 +1,72 @@
+suite start 2026-12-22T16:09:41+00:00
+== astro check
+▶ Astro collects anonymous usage data.
+  This information helps us improve Astro.
+  Run "astro telemetry disable" to opt-out.
+  https://astro.build/telemetry
+
+16:09:44 [types] Generated 157ms
+16:09:44 [check] Getting diagnostics for Astro files in /home/user/the-night-house...
+Result (46 files): 
+- 0 errors
+- 0 warnings
+- 0 hints
+
+stage astro-check rc=0
+== vitest
+
+ RUN  v5.0.5 /home/user/the-night-house
+
+
+ Test Files  12 passed (12)
+      Tests  155 passed (155)
+   Start at  16:09:49
+   Duration  1.79s (transform 35%, import 32%, tests 31%, worker 2%)
+
+    Isolate  12 workers spawned · ~130ms startup each (spawn + environment, per file)
+             at least ~391ms faster with isolate: false — reuses workers across files instead of one per file
+
+stage vitest rc=0
+== astro build
+16:09:52 [types] Generated 29ms
+16:09:52 [build] output: "static"
+16:09:52 [build] mode: "static"
+16:09:52 [build] directory: /home/user/the-night-house/dist/
+16:09:52 [build] Collecting build info...
+16:09:52 [build] ✓ Completed in 83ms.
+16:09:52 [build] Building static entrypoints...
+16:09:52 [vite] ✓ built in 357ms
+16:09:52 [vite] ✓ built in 34ms
+16:09:52 [build] Rearranging server assets...
+
+ generating static routes 
+16:09:52   ├─ /404.html (+19ms) 
+16:09:52   ├─ /commands/index.html (+85ms) 
+16:09:53   ├─ /glossary/index.html (+24ms) 
+16:09:53   ├─ /guide/index.html (+9ms) 
+16:09:53   ├─ /roles/index.html (+24ms) 
+16:09:53   ├─ /rules/index.html (+12ms) 
+16:09:53   ├─ /sitemap.xml (+2ms) 
+16:09:53   ├─ /index.html (+5ms) 
+16:09:53 ✓ Completed in 195ms.
+
+ generating optimized images 
+16:09:53 [vite] ✓ built in 19ms
+16:09:53   ▶ /_astro/logo.CFlrqNxj_Z63csv.webp (before: 552kB, after: 1kB) (+107ms) (1/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_Z1kdWNP.webp (before: 552kB, after: 4kB) (+48ms) (2/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_1nAxaF.webp (before: 552kB, after: 8kB) (+50ms) (3/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_Z1sejC4.webp (before: 552kB, after: 1kB) (+39ms) (4/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_Z19xb2W.webp (before: 552kB, after: 5kB) (+42ms) (5/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_1nCnAb.webp (before: 552kB, after: 10kB) (+51ms) (6/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_Z19vkCr.webp (before: 552kB, after: 7kB) (+50ms) (7/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_1o4U3c.webp (before: 552kB, after: 22kB) (+63ms) (8/9)
+16:09:53   ▶ /_astro/logo.CFlrqNxj_Z18en04.webp (before: 552kB, after: 42kB) (+95ms) (9/9)
+16:09:53 ✓ Completed in 546ms.
+
+16:09:53 [build] ✓ Completed in 1.20s.
+16:09:53 [check-links] 7 pages checked, no broken internal links
+16:09:53 [build] 7 page(s) built in 1.28s
+16:09:53 [build] Complete!
+stage astro-build rc=0
+gate rc=0
+suite end 2026-12-22T16:09:53+00:00
