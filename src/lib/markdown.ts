@@ -24,9 +24,16 @@ const marked = new Marked(markedSmartypants(), {
   },
 });
 
-// The surface mentions sit on (--surface-2 in global.css); role colors are
-// lightened until they reach WCAG AA contrast against it.
-export const MENTION_BACKGROUND = '#1a1a1e';
+// A role mention is a pill: the role's color at ROLE_PILL_ALPHA over the surface the mention
+// sits on (.mention-role in global.css), which makes the pill lighter than that surface. The
+// name is lightened until it reaches WCAG AA against the pill on each of these surfaces.
+// markdown.test.ts reads the same values from global.css, so the two can't drift unnoticed.
+export const ROLE_PILL_ALPHA = 0.18;
+export const MENTION_SURFACES = {
+  panel: '#0c0c0e', // --surface-1: page text, as in the Guide
+  card: '#1a1a1e', // --surface-2: a role's card on the Roles page, a command's card
+  callout: '#201010', // .callout: --accent at 12% over --surface-1
+};
 export const MIN_CONTRAST = 4.5;
 
 const escapeHtml = (text: string) =>
@@ -58,12 +65,23 @@ const contrast = (a: Rgb, b: Rgb) => {
 export const contrastRatio = (hexA: string, hexB: string) =>
   contrast(parseHex(hexA), parseHex(hexB));
 
+/** The pill behind a mention of a role colored `roleHex`, on a surface. */
+export const rolePillColor = (roleHex: string, surfaceHex: string) => {
+  const [role, surface] = [parseHex(roleHex), parseHex(surfaceHex)];
+  return toHex(role.map((c, i) => c * ROLE_PILL_ALPHA + surface[i] * (1 - ROLE_PILL_ALPHA)) as Rgb);
+};
+
+// Mixing with white keeps the hue. A step is 1/255 of the way there, the finest an 8-bit color
+// can show, so the first step that passes is the least lightening that does.
+const LIGHTEN_STEPS = 255;
+
 export function legibleRoleColor(hex: string): string {
   const base = parseHex(hex);
+  const pills = Object.values(MENTION_SURFACES).map((surface) => rolePillColor(hex, surface));
   // Integer steps, and the check runs on the rounded hex, so rounding can't dip below the bar.
-  for (let step = 0; step <= 20; step++) {
-    const candidate = toHex(base.map((c) => c + ((255 - c) * step) / 20) as Rgb);
-    if (contrastRatio(candidate, MENTION_BACKGROUND) >= MIN_CONTRAST) return candidate;
+  for (let step = 0; step <= LIGHTEN_STEPS; step++) {
+    const candidate = toHex(base.map((c) => c + ((255 - c) * step) / LIGHTEN_STEPS) as Rgb);
+    if (pills.every((pill) => contrastRatio(candidate, pill) >= MIN_CONTRAST)) return candidate;
   }
   return '#ffffff';
 }
