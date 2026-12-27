@@ -40,3 +40,17 @@ describe('the README', () => {
     expect(readme).not.toMatch(/discord\.gg|discord(app)?\.com\/invite/i);
   });
 });
+
+// The Welcome page's steps once left out that joining is an application staff read by hand.
+// The Guide is where that is described, so the steps quote it and can't drift from it.
+describe('the join steps on the Welcome page', () => {
+  const content = (name: string) =>
+    readFileSync(new URL(`../content/${name}.md`, import.meta.url), 'utf8').replace(/\s+/g, ' ');
+  const SENTENCE =
+    'Discord asks you a few screening questions, and staff read each application by hand.';
+
+  it("describe the application in the Guide's own words, and link to it", () => {
+    expect(content('guide')).toContain(SENTENCE);
+    expect(content('how-to-join')).toContain(`${SENTENCE} The [Guide](/guide/) lists`);
+  });
+});
