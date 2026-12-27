@@ -2,6 +2,7 @@
 // vitest hands a test an empty string for an imported .css file, `?raw` included.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { contrastRatio } from '../lib/markdown';
 
 const css = readFileSync(new URL('./global.css', import.meta.url), 'utf8');
 
@@ -53,11 +54,15 @@ describe('links in running text', () => {
 describe('the glossary A–Z bar', () => {
   const TARGET = 24;
   const columns = (rule: string) => Number(/repeat\((\d+),/.exec(rule)?.[1]);
-  const byContainer = [
-    ...css.matchAll(
-      /@container \(min-width: (\d+)px\) \{\s*\.glossary-index \{\s*(grid-template-columns:[^;]+);/g,
-    ),
-  ].map(([, width, rule]) => ({ width: Number(width), columns: columns(rule) }));
+  const containerRule = new RegExp(
+    '@container \\(min-width: (\\d+)px\\) \\{\\s*' +
+      '\\.glossary-index \\{\\s*(grid-template-columns:[^;]+);',
+    'g',
+  );
+  const byContainer = [...css.matchAll(containerRule)].map(([, width, rule]) => ({
+    width: Number(width),
+    columns: columns(rule),
+  }));
 
   it("sizes its columns from the bar's own width", () => {
     expect(values('.glossary-tools', 'container-type')).toEqual(['inline-size']);
@@ -83,5 +88,48 @@ describe('the glossary A–Z bar', () => {
 
   it('keeps each letter 24px tall', () => {
     expect(values('.glossary-index a', 'min-height')).toEqual(['1.75rem']);
+  });
+});
+
+// WCAG 1.4.3: text needs 4.5:1 against its background, or 3:1 when it is large: 24px, or
+// 18.66px (1.1667rem) and bold. The brand red --accent-strong is 4.31:1 on the page panel, so
+// it suits large bold text only; --accent-text is the red for text of ordinary size.
+describe('brand red as a text color', () => {
+  const theme = (name: string) => values(':root', `--${name}`)[0];
+  const SURFACES = ['surface-1', 'surface-2'];
+  const textRules = (color: string) =>
+    rules.filter((rule) => new RegExp(`(?:^|;)\\s*color:\\s*var\\(--${color}\\)`).test(rule.body));
+  const declared = (rule: Rule, property: string) =>
+    new RegExp(`(?:^|;)\\s*${property}:\\s*([^;]+);`).exec(rule.body)?.[1].trim();
+
+  it('reads the theme colors', () => {
+    expect(theme('accent-strong')).toBe('#d6402f');
+    expect(theme('surface-1')).toMatch(/^#[0-9a-f]{6}$/);
+  });
+
+  it('gives the rule and join-step numbers --accent-text', () => {
+    for (const selector of ['.rules li::marker', '.how-to-join li::marker']) {
+      expect(values(selector, 'color'), selector).toEqual(['var(--accent-text)']);
+    }
+  });
+
+  it('keeps --accent-text at AA on the page panel, where those numbers sit', () => {
+    expect(contrastRatio(theme('accent-text'), theme('surface-1'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('uses --accent-strong only for large bold text, at 3:1 on panel and card', () => {
+    const large = textRules('accent-strong');
+    expect(large.length).toBeGreaterThan(0);
+    for (const rule of large) {
+      const name = rule.selectors.join(', ');
+      expect(Number.parseFloat(declared(rule, 'font-size') ?? ''), name).toBeGreaterThanOrEqual(
+        1.1667,
+      );
+      expect(declared(rule, 'font-size'), name).toMatch(/rem$/);
+      expect(Number(declared(rule, 'font-weight')), name).toBeGreaterThanOrEqual(700);
+    }
+    for (const surface of SURFACES) {
+      expect(contrastRatio(theme('accent-strong'), theme(surface)), surface).toBeGreaterThan(3);
+    }
   });
 });
