@@ -145,6 +145,34 @@ function prepare(text: string): string {
   return prepared;
 }
 
-export const renderMarkdown = (text: string) => marked.parse(prepare(text)) as string;
+// Hebrew letters, and the spaces, hyphens and apostrophes between them. smartypants writes an
+// apostrophe as the numeric entity of the right single quote.
+const HEBREW_RUN = /[\u0590-\u05FF]+(?:(?: |-|'|&#8217;)[\u0590-\u05FF]+)*/g;
+const VOID_TAG = /^<(?:br|hr|img|input|wbr)\b/i;
 
-export const renderInline = (text: string) => marked.parseInline(prepare(text)) as string;
+/**
+ * Marks Hebrew in running text as Hebrew (WCAG 3.1.2), so a screen reader reads it in a Hebrew
+ * voice and nobody who edits the text has to remember the tag. Hebrew already inside an
+ * element marked lang="he" (a role mention's Hebrew half, hand-written HTML) is left alone,
+ * and so are attribute values.
+ */
+export function tagHebrew(html: string): string {
+  const open: boolean[] = []; // per open element: is it marked as Hebrew?
+  return html
+    .split(/(<[^>]*>)/)
+    .map((part) => {
+      if (!part.startsWith('<')) {
+        if (open.includes(true)) return part;
+        return part.replace(HEBREW_RUN, '<span lang="he" dir="rtl">$&</span>');
+      }
+      if (part.startsWith('</')) open.pop();
+      else if (!VOID_TAG.test(part) && !part.endsWith('/>')) open.push(/\slang="he"/.test(part));
+      return part;
+    })
+    .join('');
+}
+
+export const renderMarkdown = (text: string) => tagHebrew(marked.parse(prepare(text)) as string);
+
+export const renderInline = (text: string) =>
+  tagHebrew(marked.parseInline(prepare(text)) as string);
