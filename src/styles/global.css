@@ -840,6 +840,14 @@ main {
   background: var(--surface-2);
 }
 
+/* Under the card: what its script tells Discord. Shown by that script (DiscordInvite.astro). */
+.invite-note {
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
 .invite-eyebrow {
   margin: 0 0 0.75rem;
   color: var(--text-muted);
