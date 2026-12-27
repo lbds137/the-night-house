@@ -202,7 +202,8 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
   **vitest** (`pnpm test`; tests live next to the code, e.g. `src/lib/markdown.test.ts`),
   **@types/node** 24 (for the Node-side integration in `src/integrations/`)
   (`astro check` doesn't support TypeScript 7 yet)
-- **@fontsource-variable/noto-sans** and **@fontsource-variable/noto-sans-hebrew** (exact
+- **@fontsource-variable/noto-sans**, **@fontsource-variable/noto-sans-hebrew** and, for the
+  italics (a static file is far smaller), **@fontsource/noto-sans** (exact
   versions): the site's fonts, served by the site itself so no visit is reported to a font
   host. `src/styles/fonts.css` imports only the Latin, Latin Extended and Hebrew files, at the
   weights the site uses; `src/styles/fonts.test.ts` fails if the text needs another subset, and

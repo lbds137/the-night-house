@@ -19,6 +19,9 @@ importers:
       '@fontsource-variable/noto-sans-hebrew':
         specifier: 5.2.8
         version: 5.2.8
+      '@fontsource/noto-sans':
+        specifier: 5.2.10
+        version: 5.2.10
       astro:
         specifier: 7.4.12
         version: 7.4.12(@types/node@24.19.0)(esbuild@0.28.2)(yaml@2.9.1)
@@ -471,6 +474,9 @@ packages:
 
   '@fontsource-variable/noto-sans@5.2.10':
     resolution: {integrity: sha512-wyFgKkFu7jki5kEL8qv7avjQ8rxHX0J/nhLWvbR9T0hOH1HRKZEvb9EW9lMjZfWHHfEzKkYf5J+NadwgCS7TXA==}
+
+  '@fontsource/noto-sans@5.2.10':
+    resolution: {integrity: sha512-J58RVfS/C0Z2VBF+PoU260Tx8cdRGYuS+e3yQe4hYaIYDl0sEVn5CzlLo5zVRvQD0HaIUTV8AZMfqR7rtdEpqQ==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2315,6 +2321,8 @@ snapshots:
   '@fontsource-variable/noto-sans-hebrew@5.2.8': {}
 
   '@fontsource-variable/noto-sans@5.2.10': {}
+
+  '@fontsource/noto-sans@5.2.10': {}
 
   '@img/colour@1.1.0': {}
 
