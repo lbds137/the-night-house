@@ -204,6 +204,10 @@ a:hover {
   border-color: var(--accent-strong);
   background: var(--accent);
   color: #ffffff;
+  /* Not by color alone: the fill is 2.81:1 against the other items. */
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 
 .nav-group {
@@ -266,6 +270,9 @@ a:hover {
 .nav-menu-item.active {
   background: var(--accent);
   color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
 }
 
 /* Page body */
