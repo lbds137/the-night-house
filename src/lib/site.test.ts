@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SITE_TITLE, titleParts } from './site';
 
@@ -26,5 +27,16 @@ describe('titleParts', () => {
 
   it('leaves a separator inside a word alone', () => {
     expect(titleParts('A|B')).toEqual([{ text: 'A|B', separator: false, hebrew: false }]);
+  });
+});
+
+// The weekly invite check covers only DISCORD_INVITE_CODE. An invite written out anywhere else
+// (the README once linked the server's vanity URL) could die or change hands unnoticed.
+describe('the README', () => {
+  const readme = readFileSync(new URL('../../README.md', import.meta.url), 'utf8');
+
+  it("sends people to the site's invite card, not to an invite of its own", () => {
+    expect(readme).toContain('(https://thenighthouse.org/#invite)');
+    expect(readme).not.toMatch(/discord\.gg|discord(app)?\.com\/invite/i);
   });
 });

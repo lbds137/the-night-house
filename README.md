@@ -5,7 +5,7 @@ inclusive Discord community for adults (18+) centered on the Left Hand Path (LHP
 interested in magick and the occult.
 
 - **Visiting?** Go to [the site](https://thenighthouse.org/) or
-  [join the Discord server](https://discord.gg/thenighthouse).
+  [join the Discord server](https://thenighthouse.org/#invite).
 - **Found a mistake in the text?** See [Fix or add text](#fix-or-add-text).
 - **Want to run the site yourself?** See [Development](#development).
 
