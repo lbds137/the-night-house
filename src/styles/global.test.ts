@@ -142,3 +142,20 @@ describe('the current page in the navigation', () => {
     expect(values(selector, 'text-decoration')).toEqual(['underline']);
   });
 });
+
+// WCAG 2.2.2: nothing on the page moves for more than five seconds unless the reader asked.
+describe('the spinning logo', () => {
+  it('rests until asked, and never spins with reduced motion', () => {
+    // The base rule, then the one inside @media (prefers-reduced-motion: reduce).
+    expect(values('.site-logo', 'animation')).toEqual(['spin 6s linear infinite paused', 'none']);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.site-logo \{/);
+  });
+
+  it.each([
+    '.site-logo:hover',
+    '.site-brand:hover .site-logo',
+    '.site-brand:focus-visible .site-logo',
+  ])('spins for %s', (selector) => {
+    expect(values(selector, 'animation-play-state')).toEqual(['running']);
+  });
+});
