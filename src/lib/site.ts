@@ -24,8 +24,10 @@ export const titleParts = (title: string): TitlePart[] =>
     hebrew: /[֐-׿]/.test(text),
   }));
 
-// Keep this on one line: .github/workflows/invite-check.yml reads it with sed.
+// Keep each of these on one line: .github/workflows/invite-check.yml reads them with sed, and
+// fails if the invite stops leading to this server.
 export const DISCORD_INVITE_CODE = 'v4kjNpF';
+export const DISCORD_SERVER_ID = '462036216909398026';
 
 /** Link-preview image (Discord, social sites); rendered by scripts/og-card.mjs. */
 export const OG_IMAGE = {
@@ -69,11 +71,11 @@ export const MAIN_NAV: NavItem[] = [
 export const FOOTER_LINKS: NavLink[] = [
   {
     title: 'Disboard',
-    href: 'https://disboard.org/server/462036216909398026',
+    href: `https://disboard.org/server/${DISCORD_SERVER_ID}`,
     external: true,
     profile: true,
   },
   // A stats dashboard about the server, not a profile of it.
-  { title: 'Stats', href: 'https://statbot.net/dashboard/462036216909398026', external: true },
+  { title: 'Stats', href: `https://statbot.net/dashboard/${DISCORD_SERVER_ID}`, external: true },
   { title: 'Twitter', href: 'https://twitter.com/TheNightHouse/', external: true, profile: true },
 ];
