@@ -225,3 +225,58 @@ describe('links and legacy syntax', () => {
     );
   });
 });
+
+// WCAG 3.1.2: a screen reader set to English reads untagged Hebrew letter by letter or skips
+// it, so every Hebrew phrase in running text is marked as Hebrew.
+describe('Hebrew in running text', () => {
+  const HE = '<span lang="he" dir="rtl">';
+
+  // What's left once the tagged Hebrew and the tags themselves are gone.
+  const untagged = (html: string) =>
+    html.replace(/<[^>]*\slang="he"[^>]*>[^<]*<\/[a-z]+>/g, '').replace(/<[^>]*>/g, '');
+
+  it('marks a Hebrew phrase as one span', () => {
+    expect(renderInline('Gay Night House (בית לילה גאה), and')).toBe(
+      `Gay Night House (${HE}בית לילה גאה</span>), and`,
+    );
+  });
+
+  it('marks each phrase of a sentence, and one inside other markup', () => {
+    expect(renderInline('the same as מלכות (Malkuth) and **לויתן**')).toBe(
+      `the same as ${HE}מלכות</span> (Malkuth) and <strong>${HE}לויתן</span></strong>`,
+    );
+  });
+
+  it('keeps a word with an apostrophe in one span', () => {
+    expect(renderInline("צ'אט מת")).toBe(`${HE}צ&#8217;אט מת</span>`);
+  });
+
+  it("leaves a role mention's own Hebrew tag alone, and tags Hebrew after it", () => {
+    const html = renderInline(`!r!${DEAD_CHAT}!r! שלום`);
+    expect(html).toContain('class="mention-part" lang="he" dir="rtl">צ&#8217;אט מת</span>');
+    expect(html.endsWith(`</span> ${HE}שלום</span>`)).toBe(true);
+    expect(html.match(/lang="he"/g)).toHaveLength(2);
+  });
+
+  it('keeps its place across a line break and an image', () => {
+    const tagged = '<span lang="he" dir="rtl">אחת<br>שתיים</span>';
+    const html = renderMarkdown(`${tagged} ![שלוש](/x.png) ארבע`);
+    expect(html).toContain(tagged);
+    expect(html.match(/lang="he"/g)).toHaveLength(2);
+    expect(html).toContain('alt="שלוש"');
+    expect(html).toContain(`${HE}ארבע</span>`);
+  });
+
+  it('leaves no Hebrew untagged on any page written in Markdown', () => {
+    const pages = ['commands-intro', 'glossary', 'guide', 'how-to-join', 'roles-intro', 'rules'];
+    const hebrew: string[] = [];
+    for (const page of [...pages, 'welcome']) {
+      const file = new URL(`../content/${page}.md`, import.meta.url);
+      const html = renderMarkdown(readFileSync(file, 'utf8'));
+      hebrew.push(...(html.match(/[\u0590-\u05FF]+/g) ?? []));
+      expect(untagged(html), page).not.toMatch(/[\u0590-\u05FF]/);
+    }
+    // The Guide's "About the name" holds the phrases this check exists for.
+    expect(hebrew).toContain('מלכות');
+  });
+});
