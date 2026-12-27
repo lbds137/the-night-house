@@ -166,7 +166,9 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
 - **Build-time link check**: `src/integrations/check-links.ts` fails `astro build` when a built
   page links to a page, file or `#anchor` that doesn't exist (`src/lib/linkcheck.ts`)
 - **Invite check**: `.github/workflows/invite-check.yml` checks `DISCORD_INVITE_CODE` weekly
-  and opens an issue if Discord says the invite is gone (404)
+  and opens an issue if Discord says the invite is gone (404). It also fails when the invite
+  has an expiry date, leads to a server other than `DISCORD_SERVER_ID`, or Discord gave no
+  200 or 404 in three tries (`src/lib/invite-workflow.test.ts` runs the step against stubs)
 - **Rules → bot**: the site is the source for the YAGPDB bot's `Rules`. `pnpm discord:rules [N...]`
   prints modal-ready blocks — the `/edit rule rule:N` invocation, then the text to paste over
   the modal field's contents (`src/lib/discord.ts`); `!c!name!c!` becomes `<#id>` from

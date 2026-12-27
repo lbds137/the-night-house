@@ -2,6 +2,8 @@ name: Check the Discord invite
 
 # The site's whole job is to get people into the server; an expired or revoked invite breaks
 # that with no error anywhere. This checks the invite weekly and opens an issue if it's dead.
+# It also fails when the invite has an expiry date or leads to another server, and when Discord
+# gave no answer to judge by. src/lib/invite-workflow.test.ts runs the step against stubs.
 on:
   schedule:
     - cron: '0 13 * * 1'
@@ -24,33 +26,57 @@ jobs:
           persist-credentials: false
       - name: Check the invite
         run: |
-          code=$(sed -nE "s/^export const DISCORD_INVITE_CODE = ['\"]([^'\"]+)['\"];?$/\1/p" \
-            src/lib/site.ts)
-          if [ -z "$code" ]; then
-            echo "::error::Couldn't read DISCORD_INVITE_CODE from src/lib/site.ts"; exit 1
+          constant() {
+            sed -nE "s/^export const $1 = ['\"]([^'\"]+)['\"];?$/\1/p" src/lib/site.ts
+          }
+          code=$(constant DISCORD_INVITE_CODE)
+          server=$(constant DISCORD_SERVER_ID)
+          if [ -z "$code" ] || [ -z "$server" ]; then
+            echo "::error::Couldn't read the invite code and server id from src/lib/site.ts"
+            exit 1
           fi
-          # A network failure gives status 000, handled with the other non-404 answers below.
-          status=$(curl -s --max-time 15 -o invite.json -w '%{http_code}' \
-            "https://discord.com/api/v10/invites/$code?with_counts=true" || true)
-          echo "Invite $code: HTTP $status"
-          if [ "$status" = 200 ]; then
-            jq -r '"Server: \(.guild.name); members: \(.approximate_member_count);" +
-              " expires: \(.expires_at)"' invite.json
-            exit 0
+          # Only 200 and 404 say anything about the invite. A rate limit, an outage or a network
+          # failure (curl reports status 000) gets two more tries.
+          for try in 1 2 3; do
+            status=$(curl -s --max-time 15 -o invite.json -w '%{http_code}' \
+              "https://discord.com/api/v10/invites/$code?with_counts=true" || true)
+            echo "Invite $code, try $try: HTTP $status"
+            if [ "$status" = 200 ] || [ "$status" = 404 ]; then break; fi
+            if [ "$try" != 3 ]; then sleep $((try * 30)); fi
+          done
+          if [ "$status" = 404 ]; then
+            title="Discord invite $code no longer works"
+            open=$(gh issue list --repo "$REPO" --state open \
+              --search "\"$title\" in:title" --json number --jq length)
+            if [ "$open" = 0 ]; then
+              body="The weekly check got HTTP 404 for \`https://discord.com/invite/$code\`, "
+              body+="so the site's Join button leads nowhere. Create a new permanent invite in "
+              body+="Discord and update \`DISCORD_INVITE_CODE\` in \`src/lib/site.ts\`."
+              gh issue create --repo "$REPO" --title "$title" --body "$body"
+            fi
+            echo "::error::Invite $code is dead (HTTP 404)."
+            exit 1
           fi
-          if [ "$status" != 404 ]; then
-            # Rate limits and outages aren't evidence the invite is dead; try again next week.
-            echo "::warning::Discord answered HTTP $status; not treating that as a dead invite."
-            exit 0
+          if [ "$status" != 200 ]; then
+            # Not evidence that the invite is dead, so no issue. But a check that passes when it
+            # couldn't check would hide a dead invite for as long as Discord refuses the runner.
+            echo "::error::Discord answered HTTP $status on the last of three tries; the invite" \
+              "wasn't checked."
+            exit 1
           fi
-          title="Discord invite $code no longer works"
-          open=$(gh issue list --repo "$REPO" --state open \
-            --search "\"$title\" in:title" --json number --jq length)
-          if [ "$open" = 0 ]; then
-            body="The weekly check got HTTP 404 for \`https://discord.com/invite/$code\`, "
-            body+="so the site's Join button leads nowhere. Create a new permanent invite in "
-            body+="Discord and update \`DISCORD_INVITE_CODE\` in \`src/lib/site.ts\`."
-            gh issue create --repo "$REPO" --title "$title" --body "$body"
+          # jq -e fails on a body that isn't an invite, such as an error page served with 200.
+          found=$(jq -er '.guild.id' invite.json) || {
+            echo "::error::Discord's answer for invite $code names no server."
+            exit 1
+          }
+          jq -r '"Server: \(.guild.name); members: \(.approximate_member_count)"' invite.json
+          if [ "$found" != "$server" ]; then
+            echo "::error::Invite $code leads to server $found, not The Night House ($server)."
+            exit 1
           fi
-          echo "::error::Invite $code is dead (HTTP 404)."
-          exit 1
+          expires=$(jq -r '.expires_at // ""' invite.json)
+          if [ -n "$expires" ]; then
+            echo "::error::Invite $code expires on $expires; the site needs one that never expires."
+            exit 1
+          fi
+          echo "Invite $code leads to this server and never expires."
