@@ -7,8 +7,9 @@
 
 :root {
   --bg: #000000;
+  /* MENTION_SURFACES in src/lib/markdown.ts mirrors these two and .callout's background. */
   --surface-1: #0c0c0e;
-  --surface-2: #1a1a1e; /* keep in sync with MENTION_BACKGROUND in src/lib/markdown.ts */
+  --surface-2: #1a1a1e;
   --surface-3: #26262c;
   --border: #25252b;
   --border-strong: #34343b;
@@ -605,6 +606,8 @@ main {
   color: #c9cdfb;
 }
 
+/* --role-text is the role's color lightened to 4.5:1 against this pill (legibleRoleColor in
+   markdown.ts, which mirrors the 18%). */
 .mention-role {
   background: color-mix(in srgb, var(--role-color) 18%, transparent);
   color: var(--role-text);

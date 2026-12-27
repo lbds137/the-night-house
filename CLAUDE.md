@@ -123,8 +123,11 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
    `renderMarkdown` / `renderInline` in `src/lib/markdown.ts` (marked + smartypants)
 2. **Token System**, applied before Markdown:
    - `!c!channel-name!c!` → channel mention pill
-   - `!r!<role id>!r!` → role mention in the role's color, lightened to WCAG AA contrast;
-     a bilingual name wraps only between its halves, and the Hebrew half gets `lang="he"`
+   - `!r!<role id>!r!` → role mention in the role's color, lightened just enough for WCAG AA
+     (4.5:1) against its own pill, which is the role's color at 18% over the surface it sits on
+     (panel, card or callout; `MENTION_SURFACES` mirrors `global.css`, and `markdown.test.ts`
+     checks against the stylesheet); a bilingual name wraps only between its halves, and the
+     Hebrew half gets `lang="he"`
    - An unknown role id or channel name, or kramdown `{: ...}` attribute syntax, fails the
      build on purpose; so does a leftover `!c!`/`!r!` marker (unclosed token)
 3. HTML comments in content are stripped (a place to park unwritten text); an unclosed
