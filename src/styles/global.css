@@ -416,38 +416,52 @@ main {
   padding: 0.5rem 0;
   border-bottom: 1px solid var(--border-strong);
   background: var(--surface-1);
+  /* The letter grid picks its columns from this bar's own width. */
+  container-type: inline-size;
 }
 
 /*
- * Two rows of 13 on phones (three on the narrowest), one row of 26 on wider screens.
- * --glossary-bar-estimate is the bar's height without JavaScript (letter rows only, no
- * filter); the page script replaces it with the measured height.
+ * Three rows of 9 on narrow phones, two rows of 13 on most, one row of 26 on wider screens.
+ * A letter may be narrower than the 24px of WCAG 2.5.8 only while the centres of its
+ * neighbours stay 24px apart, so a layout needs 24px of bar per column. The bar's own width
+ * decides (a container query): a window's width says too little, with a scrollbar or other
+ * page padding in between. global.test.ts checks the thresholds.
  */
 .glossary-index {
   display: grid;
-  grid-template-columns: repeat(13, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 0.2rem;
 }
 
-:root {
-  --glossary-bar-estimate: 4.8rem;
-}
-
-@media (max-width: 22rem) {
+@container (min-width: 312px) {
   .glossary-index {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
-  }
-
-  :root {
-    --glossary-bar-estimate: 6.75rem;
+    grid-template-columns: repeat(13, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 44rem) {
+@container (min-width: 624px) {
   .glossary-index {
     grid-template-columns: repeat(26, minmax(0, 1fr));
   }
+}
 
+/*
+ * --glossary-bar-estimate is the bar's height without JavaScript (letter rows only, no
+ * filter); the page script replaces it with the measured height. The entries it offsets sit
+ * outside the bar, so these are the same two thresholds as window widths: the bar is 74px
+ * narrower than a phone's window, and at 716px it is 624.8px wide.
+ */
+:root {
+  --glossary-bar-estimate: 6.75rem;
+}
+
+@media (min-width: 386px) {
+  :root {
+    --glossary-bar-estimate: 4.8rem;
+  }
+}
+
+@media (min-width: 716px) {
   :root {
     --glossary-bar-estimate: 2.85rem;
   }
@@ -457,7 +471,7 @@ main {
 .glossary-index-empty {
   display: grid;
   place-items: center;
-  min-height: 1.75rem; /* at least the 24px WCAG 2.2 target size */
+  min-height: 1.75rem; /* 28px tall; the width comes from the grid above */
   border-radius: var(--radius-s);
   font-size: 0.9rem;
   font-weight: 700;
