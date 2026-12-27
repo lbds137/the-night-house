@@ -56,3 +56,11 @@ export function findBrokenLinks(pages: BuiltPage[], files: Set<string>): string[
   }
   return broken;
 }
+
+// The site serves its own fonts (src/styles/fonts.css), so that no visit is reported to a font
+// host. A stylesheet link or an @font-face that brings one back fails the build.
+const REMOTE_FONT_HOST = /(?<![\w.-])fonts\.(?:googleapis|gstatic)\.com(?![\w.-])/;
+
+/** The built files, pages and stylesheets alike, that name a Google Fonts host. */
+export const remoteFontRefs = (files: BuiltPage[]): string[] =>
+  files.filter((file) => REMOTE_FONT_HOST.test(file.html)).map((file) => file.path);

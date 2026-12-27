@@ -3,6 +3,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import { jsonLd } from '../lib/seo';
 import { OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from '../lib/site';
+import '../styles/fonts.css';
 import '../styles/global.css';
 
 interface Props {
@@ -48,13 +49,6 @@ const ogImage = new URL(OG_IMAGE.path, Astro.site).href;
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;600;700&family=Noto+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap"
-    />
     {structuredData.map((data) => <script type="application/ld+json" set:html={jsonLd(data)} />)}
   </head>
   <body>

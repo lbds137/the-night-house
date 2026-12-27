@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findBrokenLinks, internalLinks } from './linkcheck';
+import { findBrokenLinks, internalLinks, remoteFontRefs } from './linkcheck';
 
 describe('internalLinks', () => {
   it('collects site paths and anchors from href, src and srcset, not external URLs', () => {
@@ -79,5 +79,24 @@ describe('findBrokenLinks', () => {
     expect(findBrokenLinks(page, files)).toEqual([
       '/a/: /og-card.png#top (an #anchor on a file, which has no ids)',
     ]);
+  });
+});
+
+describe('remoteFontRefs', () => {
+  const host = (name: string) => `https://fonts.${name}.com/`;
+
+  it('names the built files that load from a Google Fonts host', () => {
+    const files = [
+      { path: '/', html: `<link rel="stylesheet" href="${host('googleapis')}css2?family=X">` },
+      { path: '/_astro/Base.css', html: `@font-face{src:url(${host('gstatic')}s/x.woff2)}` },
+      { path: '/rules/', html: '<link rel="stylesheet" href="/_astro/Base.css">' },
+    ];
+    expect(remoteFontRefs(files)).toEqual(['/', '/_astro/Base.css']);
+  });
+
+  it("passes fonts the site serves itself, and a font host's name inside other words", () => {
+    const css = '@font-face{src:url(/_astro/noto-sans-latin-wght-normal.woff2)}';
+    expect(remoteFontRefs([{ path: '/_astro/Base.css', html: css }])).toEqual([]);
+    expect(remoteFontRefs([{ path: '/', html: 'see myfonts.gstatic.community' }])).toEqual([]);
   });
 });
