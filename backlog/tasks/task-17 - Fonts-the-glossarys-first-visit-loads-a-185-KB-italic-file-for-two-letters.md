@@ -1,7 +1,7 @@
 ---
 id: TASK-17
 title: 'Fonts: the glossary''s first visit loads a 185 KB italic file for two letters'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-27T21:24:00Z'
 labels:
@@ -25,5 +25,5 @@ Smallest fix: take the two italic faces from the static package @fontsource/noto
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The glossary's first visit loads no more font bytes than it did from Google (about 118 KB)
+- [x] #1 The glossary's first visit loads no more font bytes than it did from Google (about 118 KB)
 <!-- AC:END -->

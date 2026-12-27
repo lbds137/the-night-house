@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import hebrewRanges from '@fontsource-variable/noto-sans-hebrew/unicode.json';
 import latinRanges from '@fontsource-variable/noto-sans/unicode.json';
+import staticLatinRanges from '@fontsource/noto-sans/unicode.json';
 import { GET as fontLicenses } from '../pages/font-licenses.txt';
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -28,9 +29,20 @@ const faces: Face[] = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map(([, block
   file: /url\('([^']+)'\)/.exec(block)?.[1] ?? '',
   range: value(block, 'unicode-range') ?? '',
 }));
+// Each package's own character ranges, by package name.
+const packageRanges: Record<string, Record<string, string>> = {
+  '@fontsource-variable/noto-sans': latinRanges,
+  '@fontsource/noto-sans': staticLatinRanges,
+  '@fontsource-variable/noto-sans-hebrew': hebrewRanges,
+};
 const weights = (family: string, style: string, subset: string) =>
   faces
-    .filter((f) => f.family === family && f.style === style && f.file.includes(`-${subset}-wght-`))
+    .filter(
+      (f) =>
+        f.family === family &&
+        f.style === style &&
+        new RegExp(`-${subset}-(wght|400)-`).test(f.file),
+    )
     .map((f) => f.weight);
 
 describe('where the fonts come from', () => {
@@ -51,11 +63,12 @@ describe('where the fonts come from', () => {
     expect(faces).toHaveLength(8);
     for (const face of faces) {
       const [, pkg, family, subset] =
-        /^(@fontsource-variable\/(noto-sans(?:-hebrew)?))\/files\/\2-(.+)-wght-/.exec(face.file) ??
-        [];
+        /^(@fontsource(?:-variable)?\/(noto-sans(?:-hebrew)?))\/files\/\2-(.+)-(?:wght|400)-/.exec(
+          face.file,
+        ) ?? [];
       const onDisk = new URL(`../../node_modules/${face.file}`, import.meta.url);
       expect(existsSync(onDisk), face.file).toBe(true);
-      const ranges: Record<string, string> = family === 'noto-sans' ? latinRanges : hebrewRanges;
+      const ranges = packageRanges[pkg] ?? {};
       expect(pkg && face.range, face.file).toBe(ranges[subset]);
       expect(face.family).toBe(family === 'noto-sans' ? 'Noto Sans' : 'Noto Sans Hebrew');
       expect(face.display).toBe('swap');
@@ -128,8 +141,8 @@ describe('the text of the site', () => {
 describe('the font licences', () => {
   it('are published with the site, one for each family', async () => {
     const text = await fontLicenses().text();
-    for (const pkg of ['noto-sans', 'noto-sans-hebrew']) {
-      const license = read(`node_modules/@fontsource-variable/${pkg}/LICENSE`);
+    for (const pkg of Object.keys(packageRanges)) {
+      const license = read(`node_modules/${pkg}/LICENSE`);
       expect(license).toContain('SIL OPEN FONT LICENSE Version 1.1');
       expect(text).toContain(license.trim());
     }
