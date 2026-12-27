@@ -99,10 +99,22 @@ a:hover {
   background: radial-gradient(ellipse at top, rgb(182 46 33 / 0.14), transparent 60%);
 }
 
+/*
+ * The logo rests. It turns while a pointer is over it, or over the link around it on the
+ * pages with the one-row header, and while that link has keyboard focus (WCAG 2.2.2: nothing
+ * moves unless the reader asked). The animation is paused rather than removed, so the logo
+ * stops where it is instead of jumping back upright.
+ */
 .site-logo {
   width: clamp(88px, 18vw, 136px);
   height: auto;
-  animation: spin 6s linear infinite;
+  animation: spin 6s linear infinite paused;
+}
+
+.site-logo:hover,
+.site-brand:hover .site-logo,
+.site-brand:focus-visible .site-logo {
+  animation-play-state: running;
 }
 
 @keyframes spin {
