@@ -66,7 +66,7 @@ const description =
 </script>
 
 <script>
-  import { filterMatches, foldForSearch } from '../lib/search';
+  import { filterCategory, foldForSearch, roleCountMessage } from '../lib/search';
 
   const filter = document.getElementById('roles-filter') as HTMLInputElement;
   const status = document.getElementById('roles-filter-status')!;
@@ -123,21 +123,16 @@ const description =
     openBefore ??= categories.map((c) => c.details.open);
     let shown = 0;
     for (const c of categories) {
-      // A matching category name shows the whole category.
-      const [nameMatches] = filterMatches([c.name], query);
-      const keep = nameMatches ? c.roles.map(() => true) : filterMatches(c.texts, query);
-      c.roles.forEach((role, i) => (role.hidden = !keep[i]));
-      c.notes.forEach((note) => (note.hidden = !nameMatches));
-      const count = keep.filter(Boolean).length;
-      // A category matched by name stays visible even if it holds only notes.
-      const visible = count > 0 || (nameMatches && c.notes.length > 0);
-      c.details.hidden = !visible;
-      c.details.open = visible;
-      shown += count;
+      // What stays visible is decided in filterCategory, where it is tested.
+      const match = filterCategory(c.name, c.texts, c.notes.length, query);
+      c.roles.forEach((role, i) => (role.hidden = !match.roles[i]));
+      c.notes.forEach((note) => (note.hidden = !match.notes));
+      c.details.hidden = !match.visible;
+      c.details.open = match.visible;
+      shown += match.count;
     }
     hideEmptyGroups();
-    if (shown === 0) announce('No roles match that filter.');
-    else announce(shown === 1 ? '1 role matches.' : `${shown} roles match.`);
+    announce(roleCountMessage(shown));
   };
 
   filter.addEventListener('input', applyFilter);
