@@ -1,24 +1,52 @@
 # The Night House | בית הלילה
 
-An Astro site, hosted on GitHub Pages, for The Night House Discord server - an inclusive Left Hand Path (LHP) occult community.
+The source of [thenighthouse.org](https://thenighthouse.org/), the website of The Night House: an
+inclusive Discord community for adults (18+) centered on the Left Hand Path (LHP), open to everyone
+interested in magick and the occult.
 
-🌙 **[Visit the Site](https://thenighthouse.org/)** | 🎮 **[Join our Discord](https://discord.gg/thenighthouse)**
+- **Visiting?** Go to [the site](https://thenighthouse.org/) or
+  [join the Discord server](https://discord.gg/thenighthouse).
+- **Found a mistake in the text?** See [Fix or add text](#fix-or-add-text).
+- **Want to run the site yourself?** See [Development](#development).
 
-## About
+## What's on the site
 
-The Night House is an 18+ occult/magick-focused Discord server created specifically for Left Hand Path practitioners. Unlike many LHP communities, we prioritize:
+- **[Welcome](https://thenighthouse.org/)**: what the community is, how to join, and a Discord
+  invite card
+- **[Rules](https://thenighthouse.org/rules/)**: the server's rules
+- **[Guide](https://thenighthouse.org/guide/)**: for new members: getting in, the channels, opt-in
+  areas, tickets, the inactivity prune and what the name means
+- **[Roles](https://thenighthouse.org/roles/)**: what each of the server's roles means, with a
+  filter
+- **[Glossary](https://thenighthouse.org/glossary/)**: occult and Left Hand Path terms, with an
+  A–Z bar and a filter
+- **[Commands](https://thenighthouse.org/commands/)**: the server's own bot commands
 
-- 🏳️‍⚧️ **Inclusivity**: Welcoming to all regardless of identity or background
-- 🚫 **Anti-bigotry**: Zero tolerance for discrimination
-- 📚 **Knowledge sharing**: Open exchange of ideas and practices
-- 🤝 **Respectful dialogue**: Fostering productive conversations
+Each rule, glossary entry and command has a link you can copy and share.
 
-## Features
+## Fix or add text
 
-- **Welcome Page**: Introduction and Discord invite widget
-- **Server Rules**: Comprehensive community guidelines
-- **Role System**: Self-assignable Discord server roles documentation
-- **Glossary**: Occult and LHP terminology definitions
+You don't need to run the site for a small correction: edit the file on GitHub and open a pull
+request.
+
+| Page | Files |
+|---|---|
+| Welcome | `src/content/welcome.md`, `src/content/how-to-join.md` |
+| Rules | `src/content/rules.md` |
+| Guide | `src/content/guide.md` |
+| Roles | `src/content/roles-intro.md`, `src/data/roles/` |
+| Glossary | `src/content/glossary.md`, `docs/glossary-sources.json` |
+| Commands | `src/content/commands-intro.md`, `src/data/commands.yaml` |
+
+Pull requests are built and tested, and some edits need more than the text:
+
+- **Glossary:** each entry has a record in `docs/glossary-sources.json`, whose `draft` field must
+  match the entry exactly, so change both. Changes to an entry need a source.
+- **Rules:** the server's bot keeps a copy of the numbered rules, and a test compares the site with
+  a saved dump of that copy. A change to a numbered rule fails the test until both are updated;
+  open the pull request anyway and leave that part to the maintainer.
+- **Channel and role mentions:** `!c!channel-name!c!` renders a channel mention and
+  `!r!<role id>!r!` a role mention. An unknown channel or role fails the build.
 
 ## Development
 
@@ -55,21 +83,24 @@ a check.
 ### Project Structure
 
 ```
-├── public/             # Served as-is: CNAME, favicons
+├── docs/               # Sources for the glossary entries
+├── public/             # Served as-is: CNAME, favicons, robots.txt, link preview image
+├── scripts/            # Link preview image, PR screenshots, rules text for the bot
 ├── src/
 │   ├── assets/         # Images Astro optimizes at build time (the logo)
-│   ├── content/        # Page text in Markdown (welcome, rules, roles intro, glossary)
-│   ├── data/roles/     # Role categories and role definitions (YAML)
-│   ├── components/     # Header, navigation, role category, Discord invite card
+│   ├── content/        # Page text in Markdown
+│   ├── data/           # Roles, bot commands and channel IDs (YAML)
+│   ├── components/     # Header, navigation, footer, role category, invite card, permalinks
+│   ├── integrations/   # Build-time link check
 │   ├── layouts/        # Page shell
-│   ├── lib/            # Site config and nav, Markdown rendering, roles data
+│   ├── lib/            # Site config and nav, Markdown rendering, page data, tests
 │   ├── pages/          # One file per route
 │   └── styles/         # global.css (Discord Onyx-style theme)
 └── astro.config.mjs
 ```
 
-In Markdown and role text, `!c!channel-name!c!` renders a channel mention and `!r!<role id>!r!` a
-role mention in that role's color. External links open in a new tab automatically.
+External links in Markdown open in a new tab automatically. The build fails if a page links to a
+page, file or `#anchor` on the site that doesn't exist.
 
 ### Key Technologies
 
@@ -80,18 +111,12 @@ role mention in that role's color. External links open in a new tab automaticall
 
 ## Contributing
 
-We welcome contributions! Please:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+Contributions are welcome by pull request.
 
 ### Guidelines
 
 - Maintain the existing code style
-- Test your changes locally before submitting
+- Test your changes locally before submitting code
 - Update documentation as needed
 - Be respectful and inclusive in all interactions
 
@@ -111,7 +136,7 @@ decides product and design questions.
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+MIT. See [LICENSE](LICENSE).
 
 ## Acknowledgments
 
