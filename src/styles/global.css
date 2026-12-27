@@ -21,6 +21,9 @@
 
   --accent: #b62e21;
   --accent-strong: #d6402f;
+  /* --accent-strong is 4.31:1 on --surface-1: enough for large bold text (3:1), not for text of
+     ordinary size (4.5:1). This is the same red 5% nearer white, 4.61:1 there. */
+  --accent-text: #d84a39;
   --blurple: #5865f2;
   --green: #248046;
   --green-hover: #1a6334;
@@ -342,7 +345,7 @@ main {
 }
 
 .rules li::marker {
-  color: var(--accent-strong);
+  color: var(--accent-text);
   font-weight: 800;
 }
 
@@ -801,7 +804,7 @@ main {
 }
 
 .how-to-join li::marker {
-  color: var(--accent-strong);
+  color: var(--accent-text);
   font-weight: 800;
 }
 
