@@ -16,8 +16,9 @@ const channels = parseChannelIds(parse(channelsYaml));
 describe('site rules → bot rules', () => {
   // The bot's `Rules` entry as Lila dumped it (`db dump Rules`) on 2026-09-27, when it already
   // matched the site. When a rule changes on purpose, paste its `pnpm discord:rules N` text
-  // into the /edit modal, then update that rule here from a fresh dump, so this keeps checking
-  // the live copy.
+  // into the /edit modal, then update that rule here from a fresh dump. The test compares the
+  // site with this saved dump, never with Discord itself: a rule edited only in Discord stays
+  // unseen until someone takes a new dump.
   it('reproduces the bot copy exactly', () => {
     const expected = Object.entries(botRules)
       .map(([key, text]) => [Number(key.replace('Rule #', '')), text] as const)
