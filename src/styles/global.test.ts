@@ -46,3 +46,42 @@ describe('links in running text', () => {
     },
   );
 });
+
+// WCAG 2.5.8: a target under 24px wide passes only while the centres of neighbouring targets
+// are 24px apart. The A–Z bar's columns share its width, so a layout of N columns needs the
+// bar to be at least N x 24px wide, whatever the window, its scrollbar or the page padding.
+describe('the glossary A–Z bar', () => {
+  const TARGET = 24;
+  const columns = (rule: string) => Number(/repeat\((\d+),/.exec(rule)?.[1]);
+  const byContainer = [
+    ...css.matchAll(
+      /@container \(min-width: (\d+)px\) \{\s*\.glossary-index \{\s*(grid-template-columns:[^;]+);/g,
+    ),
+  ].map(([, width, rule]) => ({ width: Number(width), columns: columns(rule) }));
+
+  it("sizes its columns from the bar's own width", () => {
+    expect(values('.glossary-tools', 'container-type')).toEqual(['inline-size']);
+    // The base rule and one per container query: no @media rule may add columns.
+    expect(values('.glossary-index', 'grid-template-columns')).toHaveLength(
+      1 + byContainer.length,
+    );
+  });
+
+  it('gives every column 24px of the bar', () => {
+    expect(byContainer.map((layout) => layout.columns)).toEqual([13, 26]);
+    for (const { width, columns: count } of byContainer) {
+      expect(width / count, `${count} columns from ${width}px`).toBeGreaterThanOrEqual(TARGET);
+    }
+  });
+
+  it('fits its narrowest layout in a 320px window', () => {
+    const [base] = values('.glossary-index', 'grid-template-columns');
+    // At 320px the bar is 246px wide: the window less main's padding (2 x 1rem), the panel's
+    // border (2 x 1px) and its padding (2 x 1.25rem). Measured in Chrome.
+    expect(246 / columns(base)).toBeGreaterThanOrEqual(TARGET);
+  });
+
+  it('keeps each letter 24px tall', () => {
+    expect(values('.glossary-index a', 'min-height')).toEqual(['1.75rem']);
+  });
+});
