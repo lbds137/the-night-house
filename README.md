@@ -95,7 +95,7 @@ a check.
 │   ├── layouts/        # Page shell
 │   ├── lib/            # Site config and nav, Markdown rendering, page data, tests
 │   ├── pages/          # One file per route
-│   └── styles/         # global.css (Discord Onyx-style theme)
+│   └── styles/         # global.css (Discord Onyx-style theme), fonts.css (the site's own fonts)
 └── astro.config.mjs
 ```
 
@@ -108,6 +108,9 @@ page, file or `#anchor` on the site that doesn't exist.
 - **GitHub Pages** - Hosting, deployed by the `withastro/action` workflow
 - **marked** - Markdown rendering for page text and role descriptions
 - **TypeScript** - Components and the Discord invite card's live member counts
+- **Noto Sans** and **Noto Sans Hebrew** - Served by the site itself, from the
+  `@fontsource-variable` packages (SIL Open Font License, published at `/font-licenses.txt`);
+  no page loads from a font host
 
 ## Contributing
 

@@ -112,8 +112,8 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
 │   │                   # comments.ts + discord.ts (no Vite imports, so node scripts load them)
 │   ├── pages/          # index, rules, guide, roles, glossary, commands, 404 (noindex, no
 │   │                   # canonical),
-│   │                   # sitemap.xml.ts (lists every page but 404)
-│   └── styles/         # global.css
+│   │                   # sitemap.xml.ts (lists every page but 404), font-licenses.txt.ts
+│   └── styles/         # global.css; fonts.css (self-hosted Noto Sans and Noto Sans Hebrew)
 └── astro.config.mjs
 ```
 
@@ -166,7 +166,8 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
   a context-menu command carries an `invoked:` path instead of usage lines
 - **Mobile Responsive**: fluid type and wrapping nav, checked at 320–1280px
 - **Build-time link check**: `src/integrations/check-links.ts` fails `astro build` when a built
-  page links to a page, file or `#anchor` that doesn't exist (`src/lib/linkcheck.ts`)
+  page links to a page, file or `#anchor` that doesn't exist, or when a built page, stylesheet
+  or script names a Google Fonts host (`src/lib/linkcheck.ts`)
 - **Invite check**: `.github/workflows/invite-check.yml` checks `DISCORD_INVITE_CODE` weekly
   and opens an issue if Discord says the invite is gone (404). It also fails when the invite
   has an expiry date, leads to a server other than `DISCORD_SERVER_ID`, or Discord gave no
@@ -201,6 +202,12 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
   **vitest** (`pnpm test`; tests live next to the code, e.g. `src/lib/markdown.test.ts`),
   **@types/node** 24 (for the Node-side integration in `src/integrations/`)
   (`astro check` doesn't support TypeScript 7 yet)
+- **@fontsource-variable/noto-sans** and **@fontsource-variable/noto-sans-hebrew** (exact
+  versions): the site's fonts, served by the site itself so no visit is reported to a font
+  host. `src/styles/fonts.css` imports only the Latin, Latin Extended and Hebrew files, at the
+  weights the site uses; `src/styles/fonts.test.ts` fails if the text needs another subset, and
+  the build fails if a built file names a Google Fonts host. Their licence (OFL) is published
+  at `/font-licenses.txt`
 - **@emnapi/runtime** ^1.11.3 (dev) only pins `@astrojs/check`'s optional peer: left to pnpm it
   resolved to 2.0.0-beta.2, which mismatches astro2tsx's `@emnapi/core` 1.x, crashes on import,
   and `astro check` then misreports "@astrojs/check and typescript are required". Drop it once
