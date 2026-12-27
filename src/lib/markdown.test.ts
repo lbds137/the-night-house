@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  MENTION_SURFACES,
   MIN_CONTRAST,
+  ROLE_PILL_ALPHA,
   channelPill,
   contrastRatio,
   legibleRoleColor,
@@ -135,11 +137,11 @@ const coloredRoles = nodes.filter(
 
 describe('role colors', () => {
   it('reads the pill from the stylesheet', () => {
-    expect(pillAlpha).toBe(0.18);
+    expect(pillAlpha).toBe(ROLE_PILL_ALPHA);
     expect(surfaces).toEqual({
-      'the page panel': '#0c0c0e',
-      'a card': '#1a1a1e',
-      'a callout': '#201010',
+      'the page panel': MENTION_SURFACES.panel,
+      'a card': MENTION_SURFACES.card,
+      'a callout': MENTION_SURFACES.callout,
     });
     expect(over('#ffffff', '#000000', 0.5)).toBe('#808080');
   });
@@ -231,9 +233,10 @@ describe('links and legacy syntax', () => {
 describe('Hebrew in running text', () => {
   const HE = '<span lang="he" dir="rtl">';
 
-  // What's left once the tagged Hebrew and the tags themselves are gone.
+  // The text without the tagged Hebrew and the tags. A space takes each one's place, so what was
+  // around it can't join into something new.
   const untagged = (html: string) =>
-    html.replace(/<[^>]*\slang="he"[^>]*>[^<]*<\/[a-z]+>/g, '').replace(/<[^>]*>/g, '');
+    html.replace(/<[^>]*\slang="he"[^>]*>[^<]*<\/[a-z]+>/g, ' ').replace(/<[^>]*>/g, ' ');
 
   it('marks a Hebrew phrase as one span', () => {
     expect(renderInline('Gay Night House (בית לילה גאה), and')).toBe(
