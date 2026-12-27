@@ -133,3 +133,12 @@ describe('brand red as a text color', () => {
     }
   });
 });
+
+// WCAG 1.4.1: the current page's item differs from the others by its red fill, which is
+// 2.81:1 against their gray and looks alike to many color-blind readers. The underline is
+// the cue that isn't color, and it survives forced-colors mode, where fills are dropped.
+describe('the current page in the navigation', () => {
+  it.each(['.nav-item.active', '.nav-menu-item.active'])('%s is underlined', (selector) => {
+    expect(values(selector, 'text-decoration')).toEqual(['underline']);
+  });
+});
