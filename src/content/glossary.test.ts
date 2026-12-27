@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import sourcesRaw from '../../docs/glossary-sources.json?raw';
 import { RESERVED_IDS, parseGlossary } from '../lib/glossary';
@@ -104,7 +105,7 @@ describe('glossary sources', () => {
   it('holds no token matching the private repo name', () => {
     const privateNameSha256 = 'c04dabf6cf8bbcae7215a99dc0cc32225bbe7c45d7073aa12d6684e71ef92c31';
     // Every text type the repo uses or could plausibly add; binaries are left out on purpose.
-    const files = import.meta.glob<string>(
+    const scanned = import.meta.glob(
       [
         // Root *.txt, root *.yml and .github/**/*.md match nothing: forward-looking, no control.
         '/*.{json,md,mjs,txt,yaml,yml}',
@@ -116,10 +117,19 @@ describe('glossary sources', () => {
         '/public/CNAME',
         // backlog/ holds free-text notes about other repos, the likeliest place for a slip.
         '/backlog/**/*.{md,yml}',
-        // Only the tracked settings: settings.local.json and worktrees/ are local, not published.
+        // Only what is tracked: settings.local.json and worktrees/ are local, not published.
         '/.claude/settings.json',
+        '/.claude/cloud/**/*.{md,sh}',
       ],
-      { query: '?raw', import: 'default', eager: true },
+      { query: '?raw', import: 'default' },
+    );
+    // The glob only lists the files; their text comes from disk. vitest hands a test an empty
+    // string for an imported .css file, which would pass whatever the stylesheet holds.
+    const files = Object.fromEntries(
+      Object.keys(scanned).map((path) => [
+        path,
+        readFileSync(new URL(`../..${path}`, import.meta.url), 'utf8'),
+      ]),
     );
     // Without this, a pattern that matched nothing would pass forever.
     for (const known of [
@@ -139,9 +149,15 @@ describe('glossary sources', () => {
       '/public/CNAME',
       '/backlog/config.yml',
       '/.claude/settings.json',
+      '/.claude/cloud/suite.md',
+      '/.claude/cloud/setup.sh',
+      '/src/styles/global.css',
     ]) {
       expect(Object.keys(files)).toContain(known);
     }
+    // A file read as nothing would pass whatever it holds.
+    const empty = Object.keys(files).filter((path) => files[path].trim() === '');
+    expect(empty, 'these files were scanned as empty').toEqual([]);
     // Task files get renamed and archived, so check the shape rather than one name.
     expect(Object.keys(files).some((p) => /^\/backlog\/tasks\/.+\.md$/.test(p))).toBe(true);
     // Every run of adjacent hyphen-separated parts, so "<name>-notes" still counts as a match.
