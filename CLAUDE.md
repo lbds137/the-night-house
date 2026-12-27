@@ -136,7 +136,9 @@ To create a safe, inclusive space for LHP practitioners that explicitly rejects 
 
 ### Key Features
 
-- **Discord Integration**: invite card is a plain link that fetches live counts from Discord's API
+- **Discord Integration**: invite card is a plain link that fetches live counts from Discord's
+  API. That request lets Discord see the visit, so the card's script also shows a line under
+  it that says so (hidden without JS, when nothing is asked)
 - **Collapsible Sections**: role categories are native `<details>`; `/roles/#anchor` opens one.
   `groups.yaml` sorts them under four headings, newcomer-first; every category with roles
   must be in exactly one group, or the build fails

@@ -28,6 +28,10 @@ import { DISCORD_INVITE_CODE, DISCORD_INVITE_URL, SITE_TITLE } from '../lib/site
     <a class="invite-join" href={DISCORD_INVITE_URL} target="_blank" rel="noopener">Join</a>
   </div>
 </section>
+{/* Hidden until the script below asks Discord: without JavaScript nothing is asked. */}
+<p class="invite-note" hidden>
+  This card asks Discord for the live member count, so Discord can see that you visited.
+</p>
 
 <script>
   import { titleParts } from '../lib/site';
@@ -41,6 +45,9 @@ import { DISCORD_INVITE_CODE, DISCORD_INVITE_URL, SITE_TITLE } from '../lib/site
 
   for (const card of document.querySelectorAll<HTMLElement>('.invite[data-invite-code]')) {
     const code = card.dataset.inviteCode;
+    // The request is what lets Discord see the visit, so the line that says so shows with it.
+    const note = card.nextElementSibling;
+    if (note?.matches('.invite-note')) note.removeAttribute('hidden');
     fetch(`https://discord.com/api/v10/invites/${code}?with_counts=true`)
       .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
       .then((invite: InviteResponse) => {
