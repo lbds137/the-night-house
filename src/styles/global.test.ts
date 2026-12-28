@@ -89,6 +89,32 @@ describe('the glossary A–Z bar', () => {
   it('keeps each letter 24px tall', () => {
     expect(values('.glossary-index a', 'min-height')).toEqual(['1.75rem']);
   });
+
+  // A bar that grows after a link from another page has scrolled covers the entry it opened.
+  it('keeps the filter its place, and counts it, until the page script shows it', () => {
+    expect(css).toMatch(
+      /@media \(scripting: enabled\) \{\s*:root \{\s*--glossary-filter-estimate: 3\.25rem;/,
+    );
+    expect(values(':root', '--glossary-filter-estimate')).toEqual(['0rem', '3.25rem']);
+    expect(values('.glossary-filter[hidden]', 'display')).toEqual(['block']);
+    expect(values('.glossary-filter[hidden]', 'visibility')).toEqual(['hidden']);
+    const [margin] = values('.glossary-entry', 'scroll-margin-top');
+    expect(margin).toContain('var(--glossary-filter-estimate)');
+  });
+
+  // Padding on the page holds through the fonts' arrival, where a margin on the entry did not.
+  // It moves the page when the filter box is focused, so it is for readers without scripting.
+  it('pads the page instead, only without scripting', () => {
+    const block = /@media \(scripting: none\) \{([\s\S]*?\n)\}/.exec(css)?.[1] ?? '';
+    expect(block).toContain('scroll-padding-top: calc(var(--glossary-bar-estimate) + 0.75rem);');
+    expect(css.replace(block, '')).not.toContain('scroll-padding');
+    // A margin on top of the padding would leave twice the room, and the bar's own links must
+    // take the padding back.
+    expect(values('.glossary-entry', 'scroll-margin-top')[1]).toBe('0');
+    expect(values('.glossary-tools a', 'scroll-margin-top')).toEqual([
+      'calc(-0.75rem - var(--glossary-bar-estimate))',
+    ]);
+  });
 });
 
 // WCAG 1.4.3: text needs 4.5:1 against its background, or 3:1 when it is large: 24px, or

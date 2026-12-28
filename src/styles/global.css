@@ -468,8 +468,29 @@ main {
 }
 
 /*
- * --glossary-bar-estimate is the bar's height without JavaScript (letter rows only, no
- * filter); the page script replaces it with the measured height. The entries it offsets sit
+ * With scripting on, the filter keeps its place from the first paint, before the page script
+ * shows it. A link from another page scrolls to its entry that early, and a bar that grew
+ * afterwards would cover the entry's first line. Its space: the field (43.6px) and the gap.
+ */
+:root {
+  --glossary-filter-estimate: 0rem;
+}
+
+@media (scripting: enabled) {
+  :root {
+    --glossary-filter-estimate: 3.25rem;
+  }
+
+  .glossary-filter[hidden] {
+    display: block;
+    visibility: hidden;
+  }
+}
+
+/*
+ * --glossary-bar-estimate is the height of the bar's letter rows (the whole bar without
+ * JavaScript); the page script replaces both estimates with the bar's measured height. The
+ * entries it offsets sit
  * outside the bar, so these are the same two thresholds as window widths: the bar is 74px
  * narrower than a phone's window, and at 716px it is 624.8px wide.
  */
@@ -532,7 +553,34 @@ main {
 
 .glossary-letter,
 .glossary-entry {
-  scroll-margin-top: calc(var(--glossary-tools-height, var(--glossary-bar-estimate)) + 0.75rem);
+  scroll-margin-top: calc(
+    var(
+        --glossary-tools-height,
+        calc(var(--glossary-bar-estimate) + var(--glossary-filter-estimate))
+      ) +
+      0.75rem
+  );
+}
+
+/*
+ * Without JavaScript the room is padding on the page instead: with the margin, Chrome often
+ * left the entry under the bar once the fonts had arrived; with the padding it did not. The
+ * bar's own links sit in that padding, so they take it back, or focusing one would scroll the
+ * page. Not with scripting on: focusing the filter box would still scroll it.
+ */
+@media (scripting: none) {
+  :root:has(.glossary-tools) {
+    scroll-padding-top: calc(var(--glossary-bar-estimate) + 0.75rem);
+  }
+
+  .glossary-letter,
+  .glossary-entry {
+    scroll-margin-top: 0;
+  }
+
+  .glossary-tools a {
+    scroll-margin-top: calc(-0.75rem - var(--glossary-bar-estimate));
+  }
 }
 
 .glossary-letter-heading {

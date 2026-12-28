@@ -4,6 +4,7 @@ title: 'Fonts: the glossary''s first visit loads a 185 KB italic file for two le
 status: Done
 assignee: []
 created_date: '2026-12-27T21:24:00Z'
+updated_date: '2026-12-28T04:42:00Z'
 labels:
   - performance
   - fonts
@@ -27,3 +28,9 @@ Smallest fix: take the two italic faces from the static package @fontsource/noto
 <!-- AC:BEGIN -->
 - [x] #1 The glossary's first visit loads no more font bytes than it did from Google (about 118 KB)
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Measured on the live site on 2026-12-27: first visit, fonts only, Glossary 119,196 bytes and Rules 61,972. The owner approved the third package, @fontsource/noto-sans, the same day.
+<!-- SECTION:NOTES:END -->
