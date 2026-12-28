@@ -109,8 +109,8 @@ page, file or `#anchor` on the site that doesn't exist.
 - **marked** - Markdown rendering for page text and role descriptions
 - **TypeScript** - Components and the Discord invite card's live member counts
 - **Noto Sans** and **Noto Sans Hebrew** - Served by the site itself, from the
-  `@fontsource-variable` and `@fontsource` packages (SIL Open Font License, published at `/font-licenses.txt`);
-  no page loads from a font host
+  `@fontsource-variable` and `@fontsource` packages (SIL Open Font License, published at
+  `/font-licenses.txt`); no page loads from a font host
 
 ## Contributing
 

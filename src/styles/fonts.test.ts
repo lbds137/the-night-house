@@ -77,6 +77,14 @@ describe('where the fonts come from', () => {
 
   // The weights the pages were designed with. A weight between two of them falls back to the
   // nearest, as it always did: 500 to 400, bold italic to a slanted 400, Hebrew 800 to 700.
+  it('declares for each static file the weight its name gives', () => {
+    const fixed = faces.filter((face) => !face.file.includes('-wght-'));
+    expect(fixed.length).toBeGreaterThan(0);
+    for (const face of fixed) {
+      expect(face.weight, face.file).toBe(/-(\d+)-(?:normal|italic)\.woff2$/.exec(face.file)?.[1]);
+    }
+  });
+
   it('declares the weights the site has always used', () => {
     for (const subset of ['latin', 'latin-ext']) {
       expect(weights('Noto Sans', 'normal', subset), subset).toEqual(['400', '600 800']);
